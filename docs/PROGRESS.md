@@ -2,14 +2,14 @@
 
 ## 0.1.0 MVP · 2026-12-02
 
-| Area | Completed work | Main files |
-| --- | --- | --- |
-| Foundation | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
-| Core | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports | `packages/core/`, `packages/spec/`, `scripts/schema.mjs` |
-| Catalog | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs | `exhibits/`, `packs/`, `scripts/validate.mjs` |
-| Museum | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/` |
-| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example | `packages/cli/`, `examples/` |
-| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/` |
+| Area        | Completed work                                                                                          | Main files                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Foundation  | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline                         | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
+| Core        | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports                 | `packages/core/`, `packages/spec/`, `scripts/schema.mjs`              |
+| Catalog     | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs    | `exhibits/`, `packs/`, `scripts/validate.mjs`                         |
+| Museum      | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/`                                           |
+| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example          | `packages/cli/`, `examples/`                                          |
+| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow              | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/`                 |
 
 Decisions include Node 24 as the supported baseline with Node 26 also supported, hash routing and relative assets for Pages, Apache-2.0 for software and schema files, and CC BY 4.0 for original exhibits and documentation. Fingerprints cover both paired fixtures and all present exhibit content except the fingerprint itself. The web build self-hosts fonts and bundles the same validator and evaluator as the CLI.
 
@@ -44,3 +44,7 @@ Hosted CI, Pages, publication and downstream adoption were pending at this miles
 A follow-up Linux CI run exposed a race when two filter changes occurred before the router rendered the first one. A targeted browser test reproduced the dropped selection. The explorer now composes changes from the current hash URL. The complete local gate passed 24 code tests and 12 desktop/mobile browser tests. The change affects the website and its tests. The v0.1.0 package archives still match their release digests.
 
 The public asset check now waits for the header logo to decode before measuring its intrinsic width. An early measurement on the hosted runner returned zero while the asset was loading. The hosted explorer passed the full external browser suite and repeated rapid-input scenarios. Downloads of all eight published bundles and four packs matched their expected verdicts.
+
+## Required evidence example
+
+- Documented missing, null, and false values for requiredFields. Added three regression cases. The 27 Vitest tests and TypeScript checks passed.

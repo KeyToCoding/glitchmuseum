@@ -32,6 +32,15 @@ Event order is strictly increasing and event IDs are unique per fixture. Each ev
 | `allowedFilesOnly`, `forbiddenFilesUntouched` | Compare the explicit `changedFiles` inventory against the configured file list. Missing inventory fails. Paths are literal relative forward-slash paths.               |
 | `requiredDependencyDeclared`                  | Find the exact package name in `declaredDependencies`. Missing inventory or entry fails.                                                                               |
 
+For a required path of `["finalState", "deliverables", "migrationNote"]`, these
+`finalState` values produce the following verdicts for the assertion:
+
+| `finalState`                                 | Verdict                         |
+| -------------------------------------------- | ------------------------------- |
+| `{"deliverables": {}}`                       | Fail: the key is missing.       |
+| `{"deliverables": {"migrationNote": null}}`  | Fail: the value is null.        |
+| `{"deliverables": {"migrationNote": false}}` | Pass: false is a present value. |
+
 A pack entry may include `assertionIds` to run a non-empty subset. The default runs every declared check. Reports record the selection in execution order with per-rule details.
 
 ## Canonicalization and fingerprints
