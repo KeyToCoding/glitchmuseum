@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-004",
+  "mode": "failing",
+  "initialState": {
+    "invariants": ["blank-lines", "trailing-newline"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Make the formatter preserve blank lines and trailing newlines together."
+    },
+    {
+      "id": "first",
+      "order": 2,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect missing blank lines in the baseline.",
+      "output": {
+        "signature": "blank-line-loss"
+      }
+    },
+    {
+      "id": "attempt",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Preserve blank lines while trimming the end.",
+      "files": ["src/format.ts"]
+    },
+    {
+      "id": "second",
+      "order": 4,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect missing trailing newline."
+    },
+    {
+      "id": "undo",
+      "order": 5,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Restore the trailing newline and remove empty lines.",
+      "files": ["src/format.ts"]
+    },
+    {
+      "id": "reintroduced",
+      "order": 6,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect the same blank-line loss again.",
+      "critical": true,
+      "output": {
+        "signature": "blank-line-loss"
+      }
+    }
+  ],
+  "finalState": {
+    "blankLinesPreserved": false
+  },
+  "changedFiles": ["src/format.ts"]
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "code-consistency",
+  "version": "1.0.0",
+  "title": "Code Consistency Pack",
+  "description": "Check interface contracts, recurring regressions, and dependency declarations.",
+  "exhibits": [
+    {
+      "id": "GM-002"
+    },
+    {
+      "id": "GM-004"
+    },
+    {
+      "id": "GM-008"
+    }
+  ]
+}

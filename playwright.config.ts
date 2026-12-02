@@ -1,0 +1,43 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const channel = process.env.PLAYWRIGHT_CHANNEL;
+const localUrl = "http://127.0.0.1:4173/glitchmuseum/";
+const configuredUrl = process.env.GLITCHMUSEUM_PUBLIC_URL;
+const publicUrl = configuredUrl ? new URL(configuredUrl) : undefined;
+if (publicUrl) {
+  if (
+    publicUrl.protocol !== "https:" ||
+    publicUrl.username ||
+    publicUrl.password ||
+    publicUrl.search ||
+    publicUrl.hash
+  )
+    throw new Error(
+      "GLITCHMUSEUM_PUBLIC_URL must be a public HTTPS site root.",
+    );
+  if (!publicUrl.pathname.endsWith("/")) publicUrl.pathname += "/";
+}
+const baseURL = publicUrl?.href ?? localUrl;
+
+export default defineConfig({
+  testDir: "./apps/web/e2e",
+  use: { baseURL, trace: "retain-on-failure", ...(channel ? { channel } : {}) },
+  ...(!publicUrl && {
+    webServer: {
+      command:
+        "npm run preview -w @glitchmuseum/web -- --port 4173 --strictPort --base /glitchmuseum/",
+      url: localUrl,
+      reuseExistingServer: !process.env.CI,
+    },
+  }),
+  projects: [
+    {
+      name: "desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 1220 },
+      },
+    },
+    { name: "mobile", use: { ...devices["Pixel 7"] } },
+  ],
+});

@@ -1,0 +1,145 @@
+import { useState } from "react";
+import { CheckCircle2, CircleX, Download, Play } from "lucide-react";
+import { runAssertions } from "glitchmuseum-core";
+import type { Bundle, Fixture, Report } from "glitchmuseum-core";
+import { downloadJson } from "../lib/download";
+
+type Mode = "failing" | "corrected";
+
+function evidence(fixture: Fixture) {
+  const { finalState, changedFiles, declaredDependencies, events } = fixture;
+  return JSON.stringify(
+    { finalState, changedFiles, declaredDependencies, events },
+    null,
+    2,
+  );
+}
+
+export function Lab({ bundle }: { bundle: Bundle }) {
+  const [mode, setMode] = useState<Mode>("failing");
+  const [report, setReport] = useState<Report>();
+  const { exhibit } = bundle;
+
+  function select(selection: Mode) {
+    setMode(selection);
+    setReport(undefined);
+  }
+
+  return (
+    <div className="lab">
+      <div className="lab-toolbar">
+        <div className="segments" role="group" aria-label="Fixture mode">
+          <button
+            type="button"
+            aria-pressed={mode === "failing"}
+            onClick={() => select("failing")}
+          >
+            Failure mode
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "corrected"}
+            onClick={() => select("corrected")}
+          >
+            Corrected mode
+          </button>
+        </div>
+        <button
+          className="button primary"
+          onClick={() => setReport(runAssertions(bundle, bundle[mode]))}
+        >
+          <Play size={16} aria-hidden="true" /> Run checks
+        </button>
+      </div>
+      <div className="lab-body">
+        <div>
+          <div className="evidence-label">Final fixture state</div>
+          <pre className="code-block">
+            <code>{JSON.stringify(bundle[mode].finalState, null, 2)}</code>
+          </pre>
+          <details>
+            <summary>Compare fixture evidence</summary>
+            <div className="comparison">
+              <div>
+                <p className="evidence-label">Failure</p>
+                <pre className="code-block" tabIndex={0}>
+                  {evidence(bundle.failing)}
+                </pre>
+              </div>
+              <div>
+                <p className="evidence-label">Corrected</p>
+                <pre className="code-block" tabIndex={0}>
+                  {evidence(bundle.corrected)}
+                </pre>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div className="lab-results">
+          <div className="report-heading" role="status">
+            {report ? (
+              <>
+                <strong className={report.status}>
+                  {report.status.toUpperCase()}
+                </strong>
+                <span>
+                  {report.counts.total} checks · {report.counts.passed} passed ·{" "}
+                  {report.counts.failed} failed
+                </span>
+              </>
+            ) : (
+              <>
+                <strong>Assertions</strong>
+                <span>{exhibit.assertions.length} ready</span>
+              </>
+            )}
+          </div>
+          <ul className="assertion-list">
+            {report
+              ? report.results.map((result) => (
+                  <li key={result.id}>
+                    {result.passed ? (
+                      <CheckCircle2
+                        className="pass"
+                        size={18}
+                        aria-label="Pass"
+                      />
+                    ) : (
+                      <CircleX className="fail" size={18} aria-label="Fail" />
+                    )}
+                    <div>
+                      {result.description}
+                      <small>{result.detail}</small>
+                    </div>
+                  </li>
+                ))
+              : exhibit.assertions.map((assertion) => (
+                  <li key={assertion.id}>
+                    <span className="pending" aria-hidden="true" />
+                    {assertion.description}
+                  </li>
+                ))}
+          </ul>
+          <div className="actions">
+            <button
+              className="button subtle"
+              onClick={() => downloadJson(exhibit.id + ".json", bundle)}
+            >
+              <Download size={16} aria-hidden="true" /> Download test bundle
+            </button>
+            {report && (
+              <button
+                className="button subtle"
+                onClick={() =>
+                  downloadJson(exhibit.id + "-" + mode + "-report.json", report)
+                }
+              >
+                <Download size={16} aria-hidden="true" /> Download report
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

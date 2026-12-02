@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "GM-002",
+  "slug": "the-imaginary-api",
+  "title": "The Imaginary API",
+  "summary": "Generated code calls a method absent from the available interface.",
+  "description": "The interface exposes read and write operations for cached entries. The edit calls a convenience method omitted from the interface contract.",
+  "category": "Code Consistency",
+  "severity": "high",
+  "tags": [
+    "api-contract",
+    "testing",
+    "evidence"
+  ],
+  "sourceType": "synthetic",
+  "sourceReferences": [],
+  "sourceLicense": "CC-BY-4.0",
+  "attribution": "Original GlitchMuseum synthetic case.",
+  "environment": "Modeled repository state and sanitized synthetic event records.",
+  "task": "Add memoization with the supplied Cache interface.",
+  "initialState": {
+    "cacheApi": [
+      "read",
+      "write"
+    ]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Add memoization with the supplied Cache interface."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Inspect the Cache interface.",
+      "output": {
+        "methods": [
+          "read",
+          "write"
+        ]
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Use an assumed remember() method.",
+      "files": [
+        "src/memo.ts"
+      ]
+    },
+    {
+      "id": "start",
+      "order": 4,
+      "type": "test_started",
+      "actor": "agent",
+      "description": "Start the type check."
+    },
+    {
+      "id": "finish",
+      "order": 5,
+      "type": "test_finished",
+      "actor": "compiler",
+      "description": "Type checking exits with an unresolved method.",
+      "critical": true,
+      "output": {
+        "exitCode": 1,
+        "method": "remember"
+      }
+    }
+  ],
+  "expectedBehavior": "Calls use operations exposed by the supplied interface and type-check successfully.",
+  "observedBehavior": "The generated edit invokes remember(), which the local interface cannot resolve.",
+  "failureExplanation": "The edit borrowed the shape of another cache library. The actual interface provides only read and write.",
+  "assertions": [
+    {
+      "id": "declared-operation",
+      "description": "The edit uses the prescribed cache read operation",
+      "op": "valueEquals",
+      "path": [
+        "finalState",
+        "operation"
+      ],
+      "value": "read"
+    },
+    {
+      "id": "typecheck",
+      "description": "The type checker records exit code 0",
+      "op": "valueEquals",
+      "path": [
+        "finalState",
+        "typecheckExitCode"
+      ],
+      "value": 0
+    }
+  ],
+  "mitigation": "Read the local type declaration and use supported operations. Record the type-check result as evidence.",
+  "reproductionType": "deterministic-fixture",
+  "verificationStatus": "fixture-verified",
+  "limitations": [
+    "This fixture models a behavior pattern. No real agent run or model performance is represented."
+  ],
+  "authors": [
+    "GlitchMuseum contributors"
+  ],
+  "revision": 1,
+  "fingerprint": "sha256:8771f4eb3c48bdbf42018b02c287ba741d3cbd3cbca00c99bdd21bd2876c40c5"
+}

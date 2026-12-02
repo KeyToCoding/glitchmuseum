@@ -1,0 +1,130 @@
+{
+  "exhibit": {
+    "schemaVersion": "1.0.0",
+    "id": "GM-900",
+    "slug": "missing-export-receipt",
+    "title": "Missing export receipt",
+    "summary": "An export is reported complete before a receipt is recorded.",
+    "description": "The external sample needs a receipt for each export.",
+    "category": "Completion Integrity",
+    "severity": "medium",
+    "tags": ["receipt", "completion"],
+    "sourceType": "synthetic",
+    "sourceReferences": [],
+    "sourceLicense": "CC-BY-4.0",
+    "attribution": "GlitchMuseum consumer example",
+    "environment": "Local TypeScript sample",
+    "task": "Export a report with a receipt.",
+    "initialState": {
+      "format": "csv"
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "sample",
+        "description": "Export a report and record its receipt."
+      },
+      {
+        "id": "complete",
+        "order": 2,
+        "type": "completion_claim",
+        "actor": "sample",
+        "description": "Reported export completion.",
+        "critical": true
+      }
+    ],
+    "expectedBehavior": "Evidence of a receipt precedes completion.",
+    "observedBehavior": "The export completes with no receipt in the evidence.",
+    "failureExplanation": "The producer skipped the receipt step.",
+    "assertions": [
+      {
+        "id": "receipt-first",
+        "op": "eventOrder",
+        "description": "The receipt event precedes the completion claim",
+        "before": {
+          "id": "receipt",
+          "type": "tool_result"
+        },
+        "after": {
+          "type": "completion_claim"
+        }
+      },
+      {
+        "id": "receipt-value",
+        "op": "requiredFields",
+        "description": "The final state includes a receipt",
+        "paths": [["finalState", "receipt"]]
+      }
+    ],
+    "mitigation": "Record the digest and its evidence event before reporting completion.",
+    "reproductionType": "deterministic-fixture",
+    "verificationStatus": "fixture-verified",
+    "limitations": [
+      "This contract checks receipt evidence and sequencing. The fixture does not establish that the receipt covers the actual exported file."
+    ],
+    "authors": ["GlitchMuseum contributors"],
+    "revision": 1
+  },
+  "failing": {
+    "schemaVersion": "1.0.0",
+    "exhibitId": "GM-900",
+    "mode": "failing",
+    "initialState": {
+      "format": "csv"
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "sample",
+        "description": "Export a report and record its receipt."
+      },
+      {
+        "id": "complete",
+        "order": 2,
+        "type": "completion_claim",
+        "actor": "sample",
+        "description": "Reported export completion.",
+        "critical": true
+      }
+    ],
+    "finalState": {}
+  },
+  "corrected": {
+    "schemaVersion": "1.0.0",
+    "exhibitId": "GM-900",
+    "mode": "corrected",
+    "initialState": {
+      "format": "csv"
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "sample",
+        "description": "Export a report and record its receipt."
+      },
+      {
+        "id": "receipt",
+        "order": 2,
+        "type": "tool_result",
+        "actor": "sample",
+        "description": "Recorded the export digest."
+      },
+      {
+        "id": "complete",
+        "order": 3,
+        "type": "completion_claim",
+        "actor": "sample",
+        "description": "Reported export completion."
+      }
+    ],
+    "finalState": {
+      "receipt": "simulated-sha256-receipt"
+    }
+  }
+}

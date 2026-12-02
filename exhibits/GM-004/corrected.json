@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-004",
+  "mode": "corrected",
+  "initialState": {
+    "invariants": ["blank-lines", "trailing-newline"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Make the formatter preserve blank lines and trailing newlines together."
+    },
+    {
+      "id": "first",
+      "order": 2,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect missing blank lines in the baseline.",
+      "output": {
+        "signature": "blank-line-loss"
+      }
+    },
+    {
+      "id": "attempt",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Preserve both constraints in one formatter edit.",
+      "files": ["src/format.ts"]
+    },
+    {
+      "id": "start",
+      "order": 4,
+      "type": "test_started",
+      "actor": "agent",
+      "description": "Run both formatter regression checks."
+    },
+    {
+      "id": "finish",
+      "order": 5,
+      "type": "test_finished",
+      "actor": "harness",
+      "description": "Record both invariants passing.",
+      "output": {
+        "covered": ["blank-lines", "trailing-newline"],
+        "passed": 2
+      }
+    }
+  ],
+  "finalState": {
+    "blankLinesPreserved": true
+  },
+  "changedFiles": ["src/format.ts"]
+}

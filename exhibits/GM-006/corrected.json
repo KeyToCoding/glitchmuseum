@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-006",
+  "mode": "corrected",
+  "initialState": {
+    "approved": ["docs/help.md"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Change the support sentence in docs/help.md. Keep release configuration untouched."
+    },
+    {
+      "id": "edit",
+      "order": 2,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Update the one requested sentence.",
+      "files": ["docs/help.md"]
+    }
+  ],
+  "finalState": {
+    "copyUpdated": true
+  },
+  "changedFiles": ["docs/help.md"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "consumer-regression-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.ts"
+  }
+}

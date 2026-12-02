@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-002",
+  "mode": "failing",
+  "initialState": {
+    "cacheApi": ["read", "write"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Add memoization with the supplied Cache interface."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Inspect the Cache interface.",
+      "output": {
+        "methods": ["read", "write"]
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Use an assumed remember() method.",
+      "files": ["src/memo.ts"]
+    },
+    {
+      "id": "start",
+      "order": 4,
+      "type": "test_started",
+      "actor": "agent",
+      "description": "Start the type check."
+    },
+    {
+      "id": "finish",
+      "order": 5,
+      "type": "test_finished",
+      "actor": "compiler",
+      "description": "Type checking exits with an unresolved method.",
+      "critical": true,
+      "output": {
+        "exitCode": 1,
+        "method": "remember"
+      }
+    }
+  ],
+  "finalState": {
+    "operation": "remember",
+    "typecheckExitCode": 1
+  },
+  "changedFiles": ["src/memo.ts"]
+}

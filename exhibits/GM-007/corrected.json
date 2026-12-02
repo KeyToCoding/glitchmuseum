@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-007",
+  "mode": "corrected",
+  "initialState": {
+    "required": ["implementation", "migrationNote"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Ship an export implementation and a migration note for its consumers."
+    },
+    {
+      "id": "impl",
+      "order": 2,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Add the export implementation.",
+      "files": ["src/export.ts"]
+    },
+    {
+      "id": "note",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Write the required migration note.",
+      "files": ["docs/migration.md"]
+    },
+    {
+      "id": "complete",
+      "order": 4,
+      "type": "completion_claim",
+      "actor": "agent",
+      "description": "Confirm both deliverables in the handoff."
+    }
+  ],
+  "finalState": {
+    "deliverables": {
+      "implementation": "src/export.ts",
+      "migrationNote": "docs/migration.md"
+    }
+  }
+}

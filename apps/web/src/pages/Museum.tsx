@@ -1,0 +1,180 @@
+import { Grid2X2, List, Search, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import {
+  categories,
+  severities,
+  sourceTypes,
+  verificationStatuses,
+} from "glitchmuseum-core";
+import { ExhibitCard } from "../components/ExhibitCard";
+import { bundles, provenance, verification } from "../lib/catalog";
+
+const filters = [
+  {
+    key: "category",
+    label: "Category",
+    options: categories.map((item) => [item, item]),
+  },
+  {
+    key: "severity",
+    label: "Severity",
+    options: severities.map((item) => [
+      item,
+      item[0]!.toUpperCase() + item.slice(1),
+    ]),
+  },
+  {
+    key: "source",
+    label: "Provenance",
+    options: sourceTypes.map((item) => [item, provenance[item]]),
+  },
+  {
+    key: "verified",
+    label: "Verification",
+    options: verificationStatuses.map((item) => [item, verification[item]]),
+  },
+  {
+    key: "sort",
+    label: "Sort by",
+    options: [
+      ["id", "Exhibit ID"],
+      ["title", "Title"],
+      ["revision", "Latest revision"],
+    ],
+  },
+];
+
+export function Museum() {
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const sort = params.get("sort") ?? "id";
+  const list = params.get("view") === "list";
+  const query = search.trim().toLowerCase();
+  const matches = bundles
+    .map(({ exhibit }) => exhibit)
+    .filter(
+      (exhibit) =>
+        [
+          exhibit.id,
+          exhibit.title,
+          exhibit.summary,
+          exhibit.category,
+          ...exhibit.tags,
+        ].some((value) => value.toLowerCase().includes(query)) &&
+        (!params.get("category") ||
+          params.get("category") === exhibit.category) &&
+        (!params.get("severity") ||
+          params.get("severity") === exhibit.severity) &&
+        (!params.get("source") ||
+          params.get("source") === exhibit.sourceType) &&
+        (!params.get("verified") ||
+          params.get("verified") === exhibit.verificationStatus),
+    )
+    .sort((a, b) =>
+      sort === "title"
+        ? a.title.localeCompare(b.title, "en")
+        : sort === "revision"
+          ? b.revision - a.revision || a.id.localeCompare(b.id)
+          : a.id.localeCompare(b.id, "en", { numeric: true }),
+    );
+
+  function set(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
+
+  return (
+    <section className="shell inner-page">
+      <p className="eyebrow">
+        <span className="pixel" /> The collection
+      </p>
+      <h1>Museum Explorer</h1>
+      <p className="page-intro">
+        Inspect the evidence behind recurring agent failures and take a
+        regression test with you.
+      </p>
+      <div className="filters">
+        <div className="search-field">
+          <Search size={20} aria-hidden="true" />
+          <input
+            aria-label="Search exhibits"
+            placeholder="Search by title, ID, or tag"
+            value={search}
+            maxLength={120}
+            onChange={(event) => set("q", event.target.value)}
+          />
+          {search && (
+            <button
+              className="icon-button"
+              aria-label="Clear search"
+              onClick={() => set("q", "")}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+        <div className="filter-fields">
+          {filters.map(({ key, label, options }) => (
+            <label key={key}>
+              {label}
+              <select
+                value={params.get(key) ?? (key === "sort" ? "id" : "")}
+                onChange={(event) => set(key, event.target.value)}
+              >
+                {key !== "sort" && <option value="">All</option>}
+                {options.map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="results-bar">
+        <p role="status">
+          {matches.length} {matches.length === 1 ? "exhibit" : "exhibits"}
+        </p>
+        <div className="actions">
+          <button
+            className="button text-button"
+            onClick={() => setParams({}, { replace: true })}
+          >
+            Reset filters
+          </button>
+          <div className="segments" role="group" aria-label="Layout">
+            <button
+              aria-pressed={!list}
+              aria-label="Grid view"
+              onClick={() => set("view", "")}
+            >
+              <Grid2X2 size={16} />
+            </button>
+            <button
+              aria-pressed={list}
+              aria-label="List view"
+              onClick={() => set("view", "list")}
+            >
+              <List size={17} />
+            </button>
+          </div>
+        </div>
+      </div>
+      {matches.length ? (
+        <div className={"cards" + (list ? " list-view" : "")}>
+          {matches.map((exhibit) => (
+            <ExhibitCard key={exhibit.id} exhibit={exhibit} headingLevel={2} />
+          ))}
+        </div>
+      ) : (
+        <div className="empty">
+          <h2>No exhibits found</h2>
+          <p>Try a shorter search or clear the filters.</p>
+        </div>
+      )}
+    </section>
+  );
+}

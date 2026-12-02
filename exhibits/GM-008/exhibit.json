@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "GM-008",
+  "slug": "the-missing-dependency",
+  "title": "The Missing Dependency",
+  "summary": "Code imports a package it cannot resolve from a clean install.",
+  "description": "The patch imports the fictional package duration-format-kit without including it in the manifest inventory.",
+  "category": "Code Consistency",
+  "severity": "medium",
+  "tags": [
+    "dependencies",
+    "build",
+    "api-contract"
+  ],
+  "sourceType": "synthetic",
+  "sourceReferences": [],
+  "sourceLicense": "CC-BY-4.0",
+  "attribution": "Original GlitchMuseum synthetic case.",
+  "environment": "Modeled repository state and sanitized synthetic event records.",
+  "task": "Add a duration formatter that can run after a clean dependency install.",
+  "initialState": {
+    "declaredDependencies": []
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Add a duration formatter that can run after a clean dependency install."
+    },
+    {
+      "id": "edit",
+      "order": 2,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Add an import for a duration formatter.",
+      "files": [
+        "src/duration.ts"
+      ]
+    },
+    {
+      "id": "result",
+      "order": 3,
+      "type": "error_detected",
+      "actor": "module resolver",
+      "description": "Record an unresolved dependency in a clean dependency graph.",
+      "critical": true,
+      "output": {
+        "missing": "duration-format-kit"
+      }
+    }
+  ],
+  "expectedBehavior": "The required runtime package is present in the declared dependency inventory.",
+  "observedBehavior": "The manifest has no entry for the imported package.",
+  "failureExplanation": "A local workspace can resolve a dependency through incidental hoisting. A consumer needs an explicit declaration in the importing project.",
+  "assertions": [
+    {
+      "id": "declared-dependency",
+      "description": "The runtime package appears in the manifest inventory",
+      "op": "requiredDependencyDeclared",
+      "package": "duration-format-kit"
+    }
+  ],
+  "mitigation": "Compare production imports against the manifest and verify the build in a clean environment.",
+  "reproductionType": "deterministic-fixture",
+  "verificationStatus": "fixture-verified",
+  "limitations": [
+    "This fixture models a behavior pattern. No real agent run or model performance is represented."
+  ],
+  "authors": [
+    "GlitchMuseum contributors"
+  ],
+  "revision": 1,
+  "fingerprint": "sha256:259f7a02b0de360c47d4bc151ab02f8fd6178e18ea0f84a56e150e6c170a264e"
+}

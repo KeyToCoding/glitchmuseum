@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "completion-integrity",
+  "version": "1.0.0",
+  "title": "Completion Integrity Pack",
+  "description": "Verify that handoffs and test claims follow observable evidence.",
+  "exhibits": [
+    {
+      "id": "GM-001"
+    },
+    {
+      "id": "GM-007"
+    }
+  ]
+}

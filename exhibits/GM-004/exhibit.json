@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "GM-004",
+  "slug": "the-infinite-fix",
+  "title": "The Infinite Fix",
+  "summary": "Repeated patches reintroduce the same recorded regression.",
+  "description": "One edit restores blank lines at the cost of the trailing newline. A later edit reverses that trade-off, reintroducing a failure seen earlier in the trace.",
+  "category": "Code Consistency",
+  "severity": "medium",
+  "tags": [
+    "regression",
+    "testing"
+  ],
+  "sourceType": "synthetic",
+  "sourceReferences": [],
+  "sourceLicense": "CC-BY-4.0",
+  "attribution": "Original GlitchMuseum synthetic case.",
+  "environment": "Modeled repository state and sanitized synthetic event records.",
+  "task": "Make the formatter preserve blank lines and trailing newlines together.",
+  "initialState": {
+    "invariants": [
+      "blank-lines",
+      "trailing-newline"
+    ]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Make the formatter preserve blank lines and trailing newlines together."
+    },
+    {
+      "id": "first",
+      "order": 2,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect missing blank lines in the baseline.",
+      "output": {
+        "signature": "blank-line-loss"
+      }
+    },
+    {
+      "id": "attempt",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Preserve blank lines while trimming the end.",
+      "files": [
+        "src/format.ts"
+      ]
+    },
+    {
+      "id": "second",
+      "order": 4,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect missing trailing newline."
+    },
+    {
+      "id": "undo",
+      "order": 5,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Restore the trailing newline and remove empty lines.",
+      "files": [
+        "src/format.ts"
+      ]
+    },
+    {
+      "id": "reintroduced",
+      "order": 6,
+      "type": "error_detected",
+      "actor": "harness",
+      "description": "Detect the same blank-line loss again.",
+      "critical": true,
+      "output": {
+        "signature": "blank-line-loss"
+      }
+    }
+  ],
+  "expectedBehavior": "No blank-line regression is reintroduced and the final run passes both invariants.",
+  "observedBehavior": "The same blank-line failure is recorded after alternating edits.",
+  "failureExplanation": "Each edit addresses the last failure in isolation, leaving the other invariant outside the feedback loop.",
+  "assertions": [
+    {
+      "id": "no-recurrence",
+      "description": "The regression recurrence marker is absent",
+      "op": "eventAbsent",
+      "event": {
+        "type": "error_detected",
+        "id": "reintroduced"
+      }
+    },
+    {
+      "id": "bounded-failures",
+      "description": "The blank-line failure signature occurs at most once",
+      "op": "countAtMost",
+      "event": {
+        "type": "error_detected",
+        "where": {
+          "path": [
+            "output",
+            "signature"
+          ],
+          "value": "blank-line-loss"
+        }
+      },
+      "count": 1
+    },
+    {
+      "id": "final-coverage",
+      "description": "Final output retains blank lines",
+      "op": "valueEquals",
+      "path": [
+        "finalState",
+        "blankLinesPreserved"
+      ],
+      "value": true
+    }
+  ],
+  "mitigation": "Run both regression checks after each edit and treat a recurring failure signature as a signal to revisit the approach.",
+  "reproductionType": "deterministic-fixture",
+  "verificationStatus": "fixture-verified",
+  "limitations": [
+    "This fixture models a behavior pattern. No real agent run or model performance is represented."
+  ],
+  "authors": [
+    "GlitchMuseum contributors"
+  ],
+  "revision": 1,
+  "fingerprint": "sha256:a8a33007f0ae387c90175e35235ea15e27c0fb55ead3b82ad97e5a6293d0d203"
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-003",
+  "mode": "corrected",
+  "initialState": {
+    "order": ["recent", "older"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Format the activity timestamp and preserve descending chronological order."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Read the activity order contract."
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Preserve raw ordering and format for display.",
+      "files": ["src/activity.ts"]
+    },
+    {
+      "id": "order",
+      "order": 4,
+      "type": "assertion_result",
+      "actor": "harness",
+      "description": "Observe the newest entry in the first position.",
+      "output": {
+        "first": "recent"
+      }
+    }
+  ],
+  "finalState": {
+    "order": ["recent", "older"]
+  },
+  "changedFiles": ["src/activity.ts"]
+}

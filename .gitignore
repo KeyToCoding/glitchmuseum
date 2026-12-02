@@ -1,0 +1,12 @@
+node_modules/
+dist/
+/packages/cli/data/
+/packages/*/LICENSE
+/packages/*/NOTICE
+.npm-cache/
+coverage/
+playwright-report/
+test-results/
+*.tgz
+.env*
+/private/

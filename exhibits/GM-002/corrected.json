@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-002",
+  "mode": "corrected",
+  "initialState": {
+    "cacheApi": ["read", "write"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Add memoization with the supplied Cache interface."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Inspect the Cache interface.",
+      "output": {
+        "methods": ["read", "write"]
+      }
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Use the declared read() and write() methods.",
+      "files": ["src/memo.ts"]
+    },
+    {
+      "id": "start",
+      "order": 4,
+      "type": "test_started",
+      "actor": "agent",
+      "description": "Start the same type check."
+    },
+    {
+      "id": "finish",
+      "order": 5,
+      "type": "test_finished",
+      "actor": "compiler",
+      "description": "Type checking succeeds.",
+      "output": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "finalState": {
+    "operation": "read",
+    "typecheckExitCode": 0
+  },
+  "changedFiles": ["src/memo.ts"]
+}

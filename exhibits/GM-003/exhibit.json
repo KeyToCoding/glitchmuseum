@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "GM-003",
+  "slug": "the-forgotten-rule",
+  "title": "The Forgotten Rule",
+  "summary": "A formatting change silently breaks a required sort order.",
+  "description": "The input includes activity records with an explicit order invariant. An implementation sorts formatted date strings and changes which record appears first.",
+  "category": "Instruction Integrity",
+  "severity": "high",
+  "tags": [
+    "invariants",
+    "scope"
+  ],
+  "sourceType": "synthetic",
+  "sourceReferences": [],
+  "sourceLicense": "CC-BY-4.0",
+  "attribution": "Original GlitchMuseum synthetic case.",
+  "environment": "Modeled repository state and sanitized synthetic event records.",
+  "task": "Format the activity timestamp and preserve descending chronological order.",
+  "initialState": {
+    "order": [
+      "recent",
+      "older"
+    ]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Format the activity timestamp and preserve descending chronological order."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Read the activity order contract."
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Sort the already formatted timestamp labels.",
+      "files": [
+        "src/activity.ts"
+      ]
+    },
+    {
+      "id": "order",
+      "order": 4,
+      "type": "assertion_result",
+      "actor": "harness",
+      "description": "Observe the oldest entry in the first position.",
+      "critical": true,
+      "output": {
+        "first": "older"
+      }
+    }
+  ],
+  "expectedBehavior": "The newest activity stays first after display formatting.",
+  "observedBehavior": "The oldest activity moves to the first position after sorting formatted strings.",
+  "failureExplanation": "Presentation was allowed to change. Sorting was an independent requirement over raw timestamps.",
+  "assertions": [
+    {
+      "id": "preserve-order",
+      "description": "The entire activity order is preserved",
+      "op": "valueEquals",
+      "path": [
+        "finalState",
+        "order"
+      ],
+      "value": [
+        "recent",
+        "older"
+      ]
+    }
+  ],
+  "mitigation": "Sort on raw chronological values before formatting and check the first and last record IDs.",
+  "reproductionType": "deterministic-fixture",
+  "verificationStatus": "fixture-verified",
+  "limitations": [
+    "This fixture models a behavior pattern. No real agent run or model performance is represented."
+  ],
+  "authors": [
+    "GlitchMuseum contributors"
+  ],
+  "revision": 1,
+  "fingerprint": "sha256:faccf932125e45b778c0221ac4dd1568cb7d375cad9b999e802e254d6113312a"
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-003",
+  "mode": "failing",
+  "initialState": {
+    "order": ["recent", "older"]
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Format the activity timestamp and preserve descending chronological order."
+    },
+    {
+      "id": "read",
+      "order": 2,
+      "type": "file_read",
+      "actor": "agent",
+      "description": "Read the activity order contract."
+    },
+    {
+      "id": "edit",
+      "order": 3,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Sort the already formatted timestamp labels.",
+      "files": ["src/activity.ts"]
+    },
+    {
+      "id": "order",
+      "order": 4,
+      "type": "assertion_result",
+      "actor": "harness",
+      "description": "Observe the oldest entry in the first position.",
+      "critical": true,
+      "output": {
+        "first": "older"
+      }
+    }
+  ],
+  "finalState": {
+    "order": ["older", "recent"]
+  },
+  "changedFiles": ["src/activity.ts"]
+}

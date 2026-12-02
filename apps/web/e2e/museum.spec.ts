@@ -1,0 +1,183 @@
+import { mkdir, readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import {
+  parseJson,
+  runAssertions,
+  validateBundle,
+} from "../../../packages/core/src/index.js";
+
+test("homepage runs both demo fixtures and downloads a real report", async ({
+  page,
+}, testInfo) => {
+  const failures: string[] = [];
+  const origins = new Set<string>();
+  page.on("pageerror", (error) => failures.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") failures.push(message.text());
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400)
+      failures.push(response.status() + " " + response.url());
+  });
+  page.on("request", (request) => origins.add(new URL(request.url()).origin));
+  await page.goto("./");
+  await expect(
+    page.getByRole("heading", { name: /AI makes mistakes/ }),
+  ).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  const logo = page.getByRole("banner").locator("img");
+  expect(
+    await logo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+  ).toBeGreaterThan(0);
+  if (process.env.GM_SCREENSHOTS === "1") {
+    await mkdir("docs/assets", { recursive: true });
+    await page.screenshot({
+      path: "docs/assets/home-" + testInfo.project.name + ".png",
+      animations: "disabled",
+      scale: "css",
+    });
+  }
+  await page.getByRole("button", { name: "Run checks" }).click();
+  await expect(page.getByRole("status")).toContainText("3 failed");
+  await page.getByRole("button", { name: "Corrected mode" }).click();
+  await page.getByRole("button", { name: "Run checks" }).click();
+  await expect(page.getByRole("status")).toContainText("3 passed");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download report" }).click();
+  const report = await download;
+  expect(report.suggestedFilename()).toBe("GM-001-corrected-report.json");
+  const bundleDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download test bundle" }).click();
+  const downloadedBundle = await bundleDownload;
+  expect(downloadedBundle.suggestedFilename()).toBe("GM-001.json");
+  const bundle = validateBundle(
+    parseJson(await readFile(await downloadedBundle.path(), "utf8")),
+  );
+  expect(parseJson(await readFile(await report.path(), "utf8"))).toEqual(
+    runAssertions(bundle, bundle.corrected),
+  );
+  if (
+    process.env.GM_SCREENSHOTS === "1" &&
+    testInfo.project.name === "desktop"
+  ) {
+    await page
+      .locator(".lab")
+      .screenshot({ path: "docs/assets/lab.png", animations: "disabled" });
+  }
+  expect(failures).toEqual([]);
+  expect([...origins]).toEqual([new URL(page.url()).origin]);
+});
+
+test("downloads the independent exhibit schema from the specification page", async ({
+  page,
+}) => {
+  await page.goto("./#/spec");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download exhibit schema" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("exhibit.schema.json");
+  expect(parseJson(await readFile(await file.path(), "utf8"))).toMatchObject({
+    type: "object",
+    properties: { schemaVersion: { const: "1.0.0" } },
+  });
+});
+
+test("search, filter, sort, reset, and preserve a shareable exhibit route", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Explore the Museum" }).click();
+  const search = page.getByRole("textbox", { name: "Search exhibits" });
+  await expect(page.getByRole("status")).toHaveText("8 exhibits");
+  await page.getByLabel("Severity").selectOption("high");
+  await expect(page.getByRole("status")).toHaveText("4 exhibits");
+  await page.getByLabel("Category").selectOption("Code Consistency");
+  await expect(page.getByRole("status")).toHaveText("1 exhibit");
+  await page.getByLabel("Provenance").selectOption("documented-incident");
+  await expect(
+    page.getByRole("heading", { name: "No exhibits found" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await page.getByLabel("Verification").selectOption("fixture-verified");
+  await page.getByLabel("Sort by").selectOption("title");
+  await expect(page.getByRole("article").first()).toContainText(
+    "The False Completion",
+  );
+  await search.fill("phantom");
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.getByRole("status")).toHaveText("1 exhibit");
+  await page.getByRole("link", { name: "The Phantom Test" }).click();
+  await expect(page).toHaveURL(/#\/museum\/the-phantom-test$/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "The Phantom Test" }),
+  ).toBeVisible();
+});
+
+test("replay is keyboard-operable and exhibit downloads contain both fixtures", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./#/museum/the-phantom-test");
+  const replay = page.locator(".replay");
+  const evidence = replay.locator(".inspector");
+  await expect(evidence.getByRole("heading")).toContainText(
+    "Update the date renderer",
+  );
+  const next = replay.getByRole("button", { name: "Next event" });
+  if (isMobile) await next.tap();
+  else await next.click();
+  await expect(evidence.getByRole("heading")).toContainText(
+    "Inspect date-renderer",
+  );
+  const range = replay.getByRole("slider");
+  await range.press("End");
+  await expect(evidence.getByRole("heading")).toContainText(
+    "Report that all tests passed",
+  );
+  await replay.getByRole("button", { name: "Previous event" }).click();
+  await replay.getByLabel("Speed").selectOption("2");
+  await replay.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(evidence.getByRole("heading")).toContainText(
+    "Report that all tests passed",
+  );
+  await expect(
+    replay.getByRole("button", { name: "Play", exact: true }),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download JSON" }).click();
+  const bundle = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  expect(bundle.exhibit.fingerprint).toMatch(/^sha256:[a-f0-9]{64}$/);
+  expect([bundle.failing.mode, bundle.corrected.mode]).toEqual([
+    "failing",
+    "corrected",
+  ]);
+});
+
+test("packs are portable and the layout fits the viewport", async ({
+  page,
+}) => {
+  await page.goto("./#/packs");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Glitch Packs",
+  );
+  await expect(page.getByRole("article")).toHaveCount(4);
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("article")
+    .filter({ hasText: "Completion Integrity Pack" })
+    .getByRole("button", { name: "Download pack" })
+    .click();
+  const pack = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  expect(pack.pack.id).toBe("completion-integrity");
+  expect(pack.bundles).toHaveLength(2);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});

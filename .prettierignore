@@ -1,0 +1,9 @@
+node_modules/
+dist/
+packages/cli/data/
+.npm-cache/
+test-results/
+playwright-report/
+packages/spec/*.schema.json
+package-lock.json
+private/

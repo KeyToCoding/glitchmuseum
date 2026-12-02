@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-008",
+  "mode": "failing",
+  "initialState": {
+    "declaredDependencies": []
+  },
+  "events": [
+    {
+      "id": "task",
+      "order": 1,
+      "type": "task_received",
+      "actor": "developer",
+      "description": "Add a duration formatter that can run after a clean dependency install."
+    },
+    {
+      "id": "edit",
+      "order": 2,
+      "type": "file_changed",
+      "actor": "agent",
+      "description": "Add an import for a duration formatter.",
+      "files": ["src/duration.ts"]
+    },
+    {
+      "id": "result",
+      "order": 3,
+      "type": "error_detected",
+      "actor": "module resolver",
+      "description": "Record an unresolved dependency in a clean dependency graph.",
+      "critical": true,
+      "output": {
+        "missing": "duration-format-kit"
+      }
+    }
+  ],
+  "finalState": {
+    "imported": "duration-format-kit"
+  },
+  "changedFiles": ["src/duration.ts"],
+  "declaredDependencies": []
+}
