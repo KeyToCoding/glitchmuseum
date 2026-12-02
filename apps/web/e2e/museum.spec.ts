@@ -26,6 +26,7 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
   ).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible();
   const logo = page.getByRole("banner").locator("img");
+  await logo.evaluate((image: HTMLImageElement) => image.decode());
   expect(
     await logo.evaluate((image: HTMLImageElement) => image.naturalWidth),
   ).toBeGreaterThan(0);

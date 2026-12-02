@@ -42,3 +42,5 @@ Hosted CI, Pages, publication and downstream adoption were pending at this miles
 ## Explorer filter correction · 2026-12-02
 
 A follow-up Linux CI run exposed a race when two filter changes occurred before the router rendered the first one. A targeted browser test reproduced the dropped selection. The explorer now composes changes from the current hash URL. The complete local gate passed 24 code tests and 12 desktop/mobile browser tests. The change affects the website and its tests. The v0.1.0 package archives still match their release digests.
+
+The public asset check now waits for the header logo to decode before measuring its intrinsic width. An early measurement on the hosted runner returned zero while the asset was loading. The hosted explorer passed the full external browser suite and repeated rapid-input scenarios. Downloads of all eight published bundles and four packs matched their expected verdicts.
