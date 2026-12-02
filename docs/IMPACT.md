@@ -1,6 +1,6 @@
 # Ecosystem impact
 
-The [first public release](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0) includes three installable archives. The [live museum](https://fulminegit.github.io/glitchmuseum/) provides the same evaluator in the browser. The release archives passed an independent installation smoke test performed by the project maintainer. External use, contributions and feedback still need public evidence.
+The [first public release](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0) includes three installable archives. The [live museum](https://fulminegit.github.io/glitchmuseum/) provides the same evaluator in the browser. The release archives passed an independent installation smoke test performed by the project maintainer. An [external pull request](https://github.com/fulminegit/glitchmuseum/pull/6) proposes documentation and test coverage for required fields in response to [issue #4](https://github.com/fulminegit/glitchmuseum/issues/4). The proposal was open at the time of this update. Independent downstream use still needs public evidence.
 
 Record each verified integration with the consumer repository, exact commit or release, the fixture or workflow reused, and the outcome. Link sustained usage to downstream manifests and active CI references. Cite release URLs and registry download periods only after publication. Record independent contributors, substantial PRs, and fixes alongside the linked issue and resulting change.
 

@@ -46,3 +46,5 @@ A follow-up Linux CI run exposed a race when two filter changes occurred before 
 The public asset check now waits for the header logo to decode before measuring its intrinsic width. An early measurement on the hosted runner returned zero while the asset was loading. The hosted explorer passed the full external browser suite and repeated rapid-input scenarios. Downloads of all eight published bundles and four packs matched their expected verdicts.
 
 GitHub reported repeated hosted-runner capacity cancellations in the macOS ARM queue before any test steps ran. The release tag already passed on macOS ARM. The main CI matrix now uses the standard macOS 26 Intel runner to retain a macOS check on every push. The Linux and Windows jobs and the Pages deployment passed on the preceding revision.
+
+During a GitHub Actions and Webhooks incident, the push event did not promptly start CI. Maintainers can also dispatch the same matrix on demand. A first cross-repository pull request was opened against issue #4. The project impact log links the proposal.
