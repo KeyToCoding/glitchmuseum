@@ -18,16 +18,10 @@ The corrected fixture returns 0. The failing fixture returns 1. Code 2 means the
 
 ## Run evidence from an independent project
 
-Package the core from your checkout.
+Copy [the consumer example](../examples/programmatic-api/) into a new directory outside the checkout. Install the pinned Core archive directly from the public GitHub release. The generated lockfile records its integrity. From the new directory, run:
 
 ```sh
-npm pack -w glitchmuseum-core
-```
-
-Copy [the consumer example](../examples/programmatic-api/) into a new directory outside the checkout. Copy `glitchmuseum-core-0.1.0.tgz` into that new project under `vendor/`. From the new directory, run:
-
-```sh
-npm install --ignore-scripts --save-exact ./vendor/glitchmuseum-core-0.1.0.tgz
+npm install --ignore-scripts --save-exact https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-core-0.1.0.tgz
 npm run verify
 npm run verify -- --regression
 ```

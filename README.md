@@ -10,6 +10,20 @@ GlitchMuseum is an open-source museum and reliability toolkit that turns AI agen
 
 ## Quick start
 
+[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Download v0.1.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0)
+
+For the CLI and API, download the three `.tgz` files from the release into an empty directory. With Node.js 24 or 26 installed, run:
+
+```sh
+npm init -y
+npm install --save-exact ./glitchmuseum-core-0.1.0.tgz ./glitchmuseum-spec-0.1.0.tgz ./glitchmuseum-0.1.0.tgz
+npx --no-install glitchmuseum verify GM-001 --fixture corrected
+```
+
+Change `corrected` to `failing` to see the CLI return exit code 1.
+
+### Run the website locally
+
 Use Node.js 24 LTS or 26 LTS, npm, and Git. From a checkout:
 
 ```sh

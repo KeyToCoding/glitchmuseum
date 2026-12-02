@@ -14,6 +14,8 @@ This first release connects a browser museum to a deterministic command-line run
 
 ## Try it
 
-Follow the [quick start](../README.md#quick-start) to run the museum. Use the [first regression tutorial](FIRST-REGRESSION.md) to install a local tarball in a separate project and wire an observed fixture into CI.
+[Live museum](https://fulminegit.github.io/glitchmuseum/) · [Release downloads](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0)
+
+Follow the [quick start](../README.md#quick-start) to run the museum. Use the [first regression tutorial](FIRST-REGRESSION.md) to install the pinned release archive in a separate project and wire an observed fixture into CI.
 
 This release evaluates supplied evidence. The included traces are synthetic examples, and no agent code is executed by the evaluator. Software and schemas use Apache 2.0. Original exhibits and documentation use CC BY 4.0.

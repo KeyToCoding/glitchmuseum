@@ -2,10 +2,10 @@
 
 This directory is a consumer project with its own simulated export process and GlitchSpec contract. The fixture passed to the evaluator is built from events and state emitted during this execution. The sample demonstrates the API with no agent or provider account.
 
-From the GlitchMuseum checkout, run `npm pack -w glitchmuseum-core --pack-destination .`. Copy the example directory outside the monorepo. Copy the resulting tarball into that directory under `vendor/`. From the copied directory run:
+Copy this example directory outside the monorepo. From the copy, install the pinned release archive and exercise the two outcomes.
 
 ```sh
-npm install --ignore-scripts --save-exact ./vendor/glitchmuseum-core-0.1.0.tgz
+npm install --ignore-scripts --save-exact https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-core-0.1.0.tgz
 npm run verify
 npm run verify -- --regression
 ```

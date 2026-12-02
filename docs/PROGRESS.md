@@ -21,11 +21,9 @@ Decisions include Node 24 as the supported baseline with Node 26 also supported,
 - `npm audit --json` reported zero known dependency vulnerabilities. The public file scan found zero matching credential patterns. Catalog validation also scanned exhibit data for possible credentials and email addresses. Sanitization still requires source review.
 - Reviewed actual browser captures of the desktop and mobile homepage and the lab. Shortened the autonomous artwork animation and retained reduced-motion support.
 
-## Open checks and next task
+## Status at the end of local development
 
-The GitHub workflow has not run on GitHub because no remote has been created. The Linux and macOS matrix and the live Pages URL require that first run. There is no public npm release or verified downstream adoption.
-
-Next task: create the public repository, run CI and Pages, verify direct exhibit links, then publish the locally tested packages and start documenting downstream usage.
+Hosted CI, Pages, publication and downstream adoption were pending at this milestone.
 
 ## Public launch preparation · 2026-12-02
 
@@ -34,3 +32,9 @@ Next task: create the public repository, run CI and Pages, verify direct exhibit
 - Latest complete gate: 24 Vitest and 10 Playwright tests passed. Rechecked eight routes at both desktop and mobile widths using axe-core. Inspected and installed all three local tarballs in an independent project. Verified runtime behavior with Node 24.23.0 and 26.13.1.
 - Prepared the material for launch and an evidence-based shortlist of possible downstream projects. Public repository, Pages, and registry checks remain pending. [Launch audit](LAUNCH-AUDIT.md)
 - Rechecked all 126 staged paths and scanned staged text for credential patterns, personal account identifiers, local user paths, and contact addresses. The only email string was synthetic. The private dossier was ignored and there were no reachable commits before the initial release. All three prepared archives contained their license and notice files.
+
+## Public release · 2026-12-02
+
+- Published [v0.1.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0) with the inspected Core, Spec and CLI archives. An independent project installed their public downloads and passed the schema, API and CLI checks on Node 26.13.1.
+- The [deployed museum](https://fulminegit.github.io/glitchmuseum/) passed all ten hosted browser tests. The release commit passed CI on Ubuntu, Windows and macOS. A follow-up audit of all eight exhibits and the seven other routes covered desktop and mobile with no findings in the selected axe rules, console and layout checks. [Pages run](https://github.com/fulminegit/glitchmuseum/actions/runs/46895782110) · [CI matrix](https://github.com/fulminegit/glitchmuseum/actions/runs/46894873862)
+- Opened [five scoped first contributions](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). The consumer tutorial passed on Node 24.23.0 after installing from the public Core URL and repeating installation from its lockfile.
