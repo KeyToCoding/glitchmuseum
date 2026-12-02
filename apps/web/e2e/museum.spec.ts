@@ -156,6 +156,27 @@ test("replay is keyboard-operable and exhibit downloads contain both fixtures", 
   ]);
 });
 
+test("rapid filter changes preserve both query updates", async ({ page }) => {
+  await page.goto("./#/museum");
+  await expect(page.getByRole("status")).toHaveText("8 exhibits");
+  const filters = page.locator(".filter-fields");
+  await filters.evaluate((container) => {
+    const category = container.querySelector<HTMLSelectElement>(
+      'select[name="category"]',
+    )!;
+    const severity = container.querySelector<HTMLSelectElement>(
+      'select[name="severity"]',
+    )!;
+    category.value = "Code Consistency";
+    category.dispatchEvent(new Event("change", { bubbles: true }));
+    severity.value = "high";
+    severity.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.getByLabel("Category")).toHaveValue("Code Consistency");
+  await expect(page.getByLabel("Severity")).toHaveValue("high");
+  await expect(page.getByRole("status")).toHaveText("1 exhibit");
+});
+
 test("packs are portable and the layout fits the viewport", async ({
   page,
 }) => {

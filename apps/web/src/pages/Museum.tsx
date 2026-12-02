@@ -1,5 +1,5 @@
 import { Grid2X2, List, Search, X } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { parsePath, useSearchParams } from "react-router-dom";
 import {
   categories,
   severities,
@@ -79,7 +79,10 @@ export function Museum() {
     );
 
   function set(key: string, value: string) {
-    const next = new URLSearchParams(params);
+    // HashRouter writes the URL before React renders the new filter values.
+    const next = new URLSearchParams(
+      parsePath(window.location.hash.slice(1)).search,
+    );
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
@@ -120,6 +123,7 @@ export function Museum() {
             <label key={key}>
               {label}
               <select
+                name={key}
                 value={params.get(key) ?? (key === "sort" ? "id" : "")}
                 onChange={(event) => set(key, event.target.value)}
               >
