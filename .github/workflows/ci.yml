@@ -9,6 +9,9 @@ permissions:
 
 jobs:
   verify:
+    timeout-minutes: 10
+    env:
+      PLAYWRIGHT_CHANNEL: chrome
     strategy:
       fail-fast: false
       matrix:
@@ -28,8 +31,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run validate:exhibits
-      - if: runner.os == 'Linux'
-        run: npx playwright install --with-deps chromium
       - if: runner.os == 'Linux'
         run: npm run test:e2e
       - if: runner.os == 'Linux'

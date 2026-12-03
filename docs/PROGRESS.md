@@ -145,3 +145,5 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Installed the VSIX in an isolated VS Code profile. The editor's file dialogs selected a contract and two fixtures, then opened reports with 3/3 and 0/3 checks passed. The import dialog validated the exhibit ID and produced an editable observed fixture from OTLP JSON. Checked invalid data, cancellation, and built-in exhibit selection through the editor.
 
 - Google and Cloudflare resolved the new GitHub Pages DNS records. GitHub accepted the verified custom domain and approved its certificate for both hostnames. A live request verified HTTPS for [glitchmuseum.eu](https://glitchmuseum.eu/), the redirect from www, and the historical GitHub Pages URL.
+
+- A Linux runner stalled during the browser and OS dependencies installation. Both workflows now use the Chrome distribution installed on GitHub's Ubuntu runners and run the existing Playwright suite with a bounded job duration.
