@@ -28,6 +28,9 @@ Usage:
   glitchmuseum export <exhibit-id>
   glitchmuseum --help | --version
 
+Example (run from the directory containing observed.json):
+  glitchmuseum verify GM-001 --observed ./observed.json --json
+
 JSON inputs must stay inside the working directory. Fixture defaults to corrected.
 Exit codes: 0 success, 1 regression, 2 invalid input or operational error.`;
 

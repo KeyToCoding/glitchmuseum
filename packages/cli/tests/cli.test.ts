@@ -35,6 +35,21 @@ describe("CLI entry point", () => {
     expect(cli("--version").stdout.trim()).toBe("0.1.0");
   });
 
+  it("explains where a missing observed file is resolved", () => {
+    const result = cli(
+      "verify",
+      "GM-001",
+      "--observed",
+      "./missing.json",
+      "--json",
+    );
+    expect(result.status).toBe(2);
+    expect(JSON.parse(result.stderr)).toEqual({
+      error: 'Cannot find "./missing.json" in the current working directory.',
+    });
+    expect(cli("--help").stdout).toContain("--observed ./observed.json");
+  });
+
   it("round-trips an exported exhibit and evaluates observed evidence", () => {
     const exported = cli("export", "GM-001");
     const bundle = JSON.parse(exported.stdout);
