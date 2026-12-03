@@ -28,6 +28,49 @@ The action also exposes a `junit` output. The JUnit report uses numbered asserti
 Keep the evaluator's separate JSON report private if it contains details
 that should stay in the job workspace.
 
+## Publish the report as a short-lived artifact
+
+The `report` output is the only reliable way to locate the file: the action writes it inside the runner's temporary directory, so a fixed path will not find it. [glitchmuseum-report-artifact.yml](../examples/ci-integration/glitchmuseum-report-artifact.yml) is the complete workflow.
+
+```yaml
+- id: regression
+  uses: fulminegit/glitchmuseum@8b2d727df3e0ef09356749e3d633158e8ae23bac # v0.2.0
+  with:
+    bundle: test/contract.json
+    observed: observed.json
+- name: Select the shareable fields
+  id: shareable
+  if: always() && steps.regression.outputs.report != ''
+  env:
+    REPORT: ${{ steps.regression.outputs.report }}
+  run: |
+    set -euo pipefail
+    out="$RUNNER_TEMP/glitchmuseum-shareable.json"
+    jq '{
+      exhibitId, revision, status,
+      counts: {total: .counts.total, passed: .counts.passed, failed: .counts.failed},
+      results: [.results[] | {id, operator, passed}]
+    }' "$REPORT" > "$out"
+    echo "file=$out" >> "$GITHUB_OUTPUT"
+- name: Upload the shareable report
+  if: always() && steps.shareable.outputs.file != ''
+  uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+  with:
+    name: glitchmuseum-report
+    path: ${{ steps.shareable.outputs.file }}
+    retention-days: 3
+    if-no-files-found: error
+```
+
+Four details keep the upload from changing what the job reports:
+
+- **Explicit allowlist.** The artifact and the job summary both read a new file that `jq` builds from the fields a reviewer needs: the exhibit ID, the revision, the status, the assertion counts and each assertion's ID, operator and pass flag. The evaluator report itself is never uploaded or echoed, so descriptions, details, file paths and fingerprints stay in the job workspace.
+- **Short retention.** `retention-days: 3` keeps the file only as long as a review needs it; the default is 90 days. Raise it only when your process keeps artifacts longer.
+- **Preserved job status.** The evaluation step still fails the job on a regression. The steps that read the report run with `if: always()`, so the upload and the summary happen after a failure without a `continue-on-error` that would turn the job green.
+- **Same fields in the summary.** The summary step reads the same allowlisted file and prints the exhibit, the revision, the counts and the failed assertion IDs with their operators, never the free-form descriptions.
+
+The action writes a report only for exit code 0 and 1. Invalid evidence exits with 2 and produces no report, so the guarded steps are skipped and the job fails on the evaluation step.
+
 ## Updating the Action
 
 Open a pull request against `main` when changing the Action or its lockfile.
