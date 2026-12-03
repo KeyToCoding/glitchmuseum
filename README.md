@@ -8,7 +8,7 @@ GlitchMuseum is an open-source museum and reliability toolkit that turns AI agen
 
 ## Quick start
 
-[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.3.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
+[Open the live museum](https://glitchmuseum.eu/) · [Try the Failure-to-Fix Lab](https://glitchmuseum.eu/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.3.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
 
 Install the CLI in an empty directory with Node.js 24 or 26.
 

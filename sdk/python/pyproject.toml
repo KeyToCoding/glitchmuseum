@@ -12,6 +12,7 @@ license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 
 [project.urls]
+Homepage = "https://glitchmuseum.eu/"
 Repository = "https://github.com/fulminegit/glitchmuseum"
 Issues = "https://github.com/fulminegit/glitchmuseum/issues"
 

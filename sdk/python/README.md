@@ -1,21 +1,25 @@
 # GlitchMuseum Python SDK
 
-This development package runs the shared evaluator through the GlitchMuseum
-Node CLI. Build the monorepo with npm run build, then install this local Python
-package with pip install ./sdk/python. Use Node 24 or 26 on PATH.
+The Python SDK runs the shared evaluator through the GlitchMuseum Node CLI.
+Use Python 3.10 or later and Node 24 or 26. Install the wheel from the
+[GitHub release](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
+and install the CLI in your project.
 
-Set engine = GlitchMuseum("packages/cli/dist/index.js") after importing
-GlitchMuseum from glitchmuseum. Pass parsed JSON objects to engine.validate,
-engine.verify, or engine.compare. The returned dictionaries use the same
-report fields as Node. Treat the CLI path as a trusted executable and keep
-fixture paths separate from it. Data goes to the local child process over
-stdin. The SDK needs no external model or account.
+```sh
+python -m pip install ./glitchmuseum-0.3.0-py3-none-any.whl
+npm install --save-exact glitchmuseum@0.3.0
+```
+
+Pass parsed JSON objects to `engine.validate`, `engine.verify` or
+`engine.compare`. The returned dictionaries use the same report fields
+as Node. Set the CLI path to a trusted installed entry point. Evidence
+goes to the local child process over stdin. The SDK needs no external model
+or account.
 
 ## CI conformance
 
-The Python SDK uses the Node CLI's `bridge` command, which is available in
-the Next Generation candidate. When using pytest, provide the CLI location
-explicitly and assert the structured result.
+The Python SDK uses the Node CLI's `bridge` command. When using pytest,
+provide the CLI location explicitly and assert the structured result.
 
 ```python
 import json
@@ -25,7 +29,7 @@ from glitchmuseum import GlitchMuseum
 
 
 def test_recorded_run_has_required_evidence():
-    engine = GlitchMuseum(Path("packages/cli/dist/index.js"))
+    engine = GlitchMuseum(Path("node_modules/glitchmuseum/dist/index.js"))
     bundle = json.loads(Path("test/bundle.json").read_text(encoding="utf-8"))
     observed = json.loads(Path("test/observed.json").read_text(encoding="utf-8"))
     report = engine.verify(bundle, observed)

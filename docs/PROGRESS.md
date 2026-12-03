@@ -143,3 +143,5 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Published Core, Spec, CLI and MCP 0.3.0 to npm in dependency order. The four registry archive integrity values match the inspected archives. A new consumer verified all four packages on Node 24 and 26 after installing from the public registry and repeating the lockfile install. The desktop and mobile production preview passed 38 browser checks. The two root-only cases ran separately in the hosted Linux job.
 
 - Installed the VSIX in an isolated VS Code profile. The editor's file dialogs selected a contract and two fixtures, then opened reports with 3/3 and 0/3 checks passed. The import dialog validated the exhibit ID and produced an editable observed fixture from OTLP JSON. Checked invalid data, cancellation, and built-in exhibit selection through the editor.
+
+- Google and Cloudflare resolved the new GitHub Pages DNS records. GitHub accepted the verified custom domain and approved its certificate for both hostnames. A live request verified HTTPS for [glitchmuseum.eu](https://glitchmuseum.eu/), the redirect from www, and the historical GitHub Pages URL.
