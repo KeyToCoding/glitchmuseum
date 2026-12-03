@@ -10,4 +10,8 @@ The browser and CLI consume the same strict TypeScript evaluator. Git tracks JSO
 
 The evaluator works on recorded data. Recorded evidence can be incomplete, so a passing check establishes the declared assertion over the supplied fixture. The runner has no agent adapter, database, network client, or external code execution.
 
-The visual system pairs a split editorial hero, a procedural pixel sculpture of a fragmented museum pillar, and a ruled accession register. Background `#121311`, raised surface `#20211F`, text `#F5F5ED`, orange `#FB923C`, and distinct pass/fail colors. Space Grotesk anchors titles, Inter carries prose, and JetBrains Mono identifies evidence.
+The homepage presents a real Lab alongside the product introduction. The same Lab component runs the synthetic case on the homepage and in the dedicated Lab. The separate Lab route loads its custom-fixture workflow on demand. The original museum artwork also loads on demand. Studio currently uses the existing local exhibit builder under both /studio and /builder.
+
+The design uses a charcoal surface, a cool blue frame for the live evidence panel, and orange for actions and focus. Space Grotesk anchors titles, Inter carries prose, and JetBrains Mono identifies code and evidence. Motion is optional and the procedural artwork respects reduced-motion preferences.
+
+The production sitemap lists the canonical homepage. Hash routes keep existing bookmarked exhibits working on static hosts. Individual exhibit pages would need separately generated HTML with their own canonical URLs before they could be listed independently in the sitemap.

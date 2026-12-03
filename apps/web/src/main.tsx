@@ -12,7 +12,7 @@ import {
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
-import { Demo, Home } from "./pages/Home";
+import { Home } from "./pages/Home";
 import { Museum } from "./pages/Museum";
 import { Exhibit, NotFound } from "./pages/Exhibit";
 import { Contribute, Packs, Spec, Toolkit } from "./pages/Resources";
@@ -20,6 +20,12 @@ import { repositoryUrl } from "./lib/catalog";
 import "./styles.css";
 
 const Builder = lazy(() => import("./pages/Builder"));
+const Demo = lazy(() => import("./pages/Demo"));
+const studio = (
+  <Suspense fallback={<p role="status">Loading Studio…</p>}>
+    <Builder />
+  </Suspense>
+);
 const mark = import.meta.env.BASE_URL + "mark.svg";
 
 function Brand() {
@@ -62,10 +68,17 @@ function App() {
           <Brand />
           <nav aria-label="Main navigation">
             <NavLink to="/museum">Museum</NavLink>
+            <NavLink
+              to="/studio"
+              aria-current={
+                location.pathname === "/builder" ? "page" : undefined
+              }
+            >
+              Studio
+            </NavLink>
             <NavLink to="/lab">Lab</NavLink>
             <NavLink to="/packs">Packs</NavLink>
-            <NavLink to="/spec">Spec</NavLink>
-            <NavLink to="/builder">Builder</NavLink>
+            <NavLink to="/toolkit">Docs</NavLink>
           </nav>
           {repositoryUrl ? (
             <a className="header-link" href={repositoryUrl}>
@@ -83,15 +96,16 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/museum" element={<Museum />} />
           <Route path="/museum/:slug" element={<Exhibit />} />
+          <Route path="/studio" element={studio} />
+          <Route path="/builder" element={studio} />
           <Route
-            path="/builder"
+            path="/lab"
             element={
-              <Suspense fallback={<p role="status">Loading builder…</p>}>
-                <Builder />
+              <Suspense fallback={<p role="status">Loading Lab…</p>}>
+                <Demo />
               </Suspense>
             }
           />
-          <Route path="/lab" element={<Demo />} />
           <Route path="/packs" element={<Packs />} />
           <Route path="/spec" element={<Spec />} />
           <Route path="/toolkit" element={<Toolkit />} />
@@ -103,7 +117,7 @@ function App() {
         <div className="shell footer-layout">
           <div>
             <Brand />
-            <p>Every AI mistake deserves a regression test.</p>
+            <p>Local tools for testing recorded agent evidence.</p>
           </div>
           <nav aria-label="Footer navigation">
             <Link to="/museum">Museum</Link>

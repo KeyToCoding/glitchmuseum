@@ -80,3 +80,11 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Verified the repository description and all 20 public topics. The unassigned good first issue queue contains #2, #5 and #17. Pinned #17 and marked #10 and #14 as help wanted.
 - Added canonical metadata, the homepage sitemap, and contributor links. The sitemap lists the canonical homepage because exhibits use fragment routes on that document.
 - Verified the production candidate with lint, type checks, 32 unit tests, 20 Playwright desktop and mobile tests, and validation of 9 paired exhibits and 4 packs.
+
+## Next Generation Foundation · 2026-12-03
+
+- Started from public commit 375ece3 on codex/next-generation-foundation in an isolated checkout. The latest tagged release and the three npm packages are 0.2.0.
+- Rebuilt the home around the existing GM-001 Lab, moved the custom-fixture Lab and optional artwork to on-demand chunks, and linked the existing builder through Studio. Browser tests exercise the Studio URL and the original builder route.
+- The Lab starts at 694 px on the 390 px viewport, down from 2771 px on the public homepage. On the 1440 px viewport it starts at 312 px, down from 2021 px. The initial JS file shrank from 448918 to 444398 bytes, or from 133871 to 132358 bytes under the same gzip command.
+- Checked layout at 375, 390, 768, 1024, 1440 and 1920 px. No horizontal overflow or JavaScript page errors in the homepage sweep. Desktop and mobile screenshots were inspected. Axe reported no violations in the selected WCAG rules on five routes at two viewport sizes.
+- Passed lint, TypeScript, production build, 32 unit tests, 20 Playwright desktop/mobile tests, and validation of 9 exhibit pairs and 4 packs. Installed the published CLI with the homepage npm command in an independent project and verified it reports 0.2.0.

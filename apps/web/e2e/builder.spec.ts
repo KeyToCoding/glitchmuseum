@@ -9,7 +9,7 @@ import {
 test("review a local trace, edit a rule and export a portable pair", async ({
   page,
 }) => {
-  await page.goto("./#/builder");
+  await page.goto("./#/studio");
   await expect(
     page.getByRole("heading", { name: "Visual Exhibit Builder" }),
   ).toBeVisible();

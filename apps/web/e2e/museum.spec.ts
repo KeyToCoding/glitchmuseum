@@ -22,9 +22,12 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
   page.on("request", (request) => origins.add(new URL(request.url()).origin));
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: /AI makes mistakes/ }),
+    page.getByRole("heading", { name: /Turn AI agent failures/ }),
   ).toBeVisible();
-  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Try the live test" }).click();
+  await expect(
+    page.getByRole("heading", { name: "The Phantom Test", level: 2 }),
+  ).toBeFocused();
   const logo = page.getByRole("banner").locator("img");
   await logo.evaluate((image: HTMLImageElement) => image.decode());
   expect(
@@ -65,6 +68,8 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
       .locator(".lab")
       .screenshot({ path: "docs/assets/lab.png", animations: "disabled" });
   }
+  await page.getByText("Museum artwork", { exact: true }).click();
+  await expect(page.locator("canvas")).toBeVisible();
   expect(failures).toEqual([]);
   expect([...origins]).toEqual([new URL(page.url()).origin]);
 });
@@ -87,7 +92,7 @@ test("search, filter, sort, reset, and preserve a shareable exhibit route", asyn
   page,
 }) => {
   await page.goto("./");
-  await page.getByRole("link", { name: "Explore the Museum" }).click();
+  await page.getByRole("link", { name: "Browse all exhibits" }).click();
   const search = page.getByRole("textbox", { name: "Search exhibits" });
   await expect(page.getByRole("status")).toHaveText("9 exhibits");
   await page.getByLabel("Severity").selectOption("high");
