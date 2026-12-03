@@ -25,3 +25,10 @@ inputs before passing them to a client. The server reads its bundled catalog
 and uses the shared evaluator. The tools do not resolve paths in inputs or
 run tools recorded in evidence. Use `npm test` to exercise stdio with the
 official MCP client.
+
+## Registry metadata
+
+The candidate manifest at [server.json](server.json) declares local stdio
+and an npm distribution. Its namespace matches the package's `mcpName`.
+Registry submission requires a matching published npm version and the
+owner's authorization through GitHub. See the [MCP Registry quickstart](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/quickstart.mdx).

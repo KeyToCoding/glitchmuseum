@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import {
   importTrace,
+  traceFormats,
   maxJsonBytes,
   maxPackBytes,
   parseJson,
@@ -8,8 +9,6 @@ import {
   validateBundle,
   validateFixture,
 } from "glitchmuseum-core";
-
-import type { TraceFormat } from "glitchmuseum-core";
 
 async function boundedText(uri: vscode.Uri, limit = maxJsonBytes) {
   const stat = await vscode.workspace.fs.stat(uri);
@@ -78,14 +77,8 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand(
       "glitchmuseum.importTrace",
       handle(async () => {
-        const formats: TraceFormat[] = [
-          "claude-code",
-          "codex-exec",
-          "codex-session",
-          "gemini-cli",
-        ];
         const format = await vscode.window.showQuickPick(
-          formats.map((format) => ({ label: format, format })),
+          traceFormats.map((format) => ({ label: format, format })),
           {
             title: "Trace format",
           },

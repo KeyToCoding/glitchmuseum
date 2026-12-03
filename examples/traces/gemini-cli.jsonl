@@ -1,0 +1,2 @@
+{"sessionId":"fixture-session","kind":"main"}
+{"id":"fixture-message","type":"gemini","toolCalls":[{"id":"fixture-call","name":"read_local_fixture","status":"error"}]}

@@ -117,3 +117,11 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Aligned the Core, Spec, CLI and MCP package versions and dependency pins to 0.3.0-rc.1. Generated the standalone registry schema and included it in the Spec package.
 - Ran a clean lockfile install, lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 desktop/mobile Chromium cases on Windows with Node 26.
 - Inspected all four local npm archives and installed them together into an empty consumer directory. Verified the Core verdicts, a Spec subpath import, CLI registry and verification commands, and MCP requests from the official client over stdio. The candidate archives are local.
+
+## Next Generation candidate 0.3.0-rc.2 · 2026-12-04
+
+- Added editable count rules, event inspection, OTLP reconstruction and ACP v1 import. Generated local recordings with OpenAI Agents SDK 0.26.2 and LangGraph 1.2.25 with LangChain Core 1.6.6. The importers retain anonymous tool evidence without copying inputs, outputs, or model text.
+- The standalone AutoEvals 0.6.0 pilot returns output score 1 for both runs. The shared evaluator passes the recorded receipt and fails the missing receipt. This is a maintainer-run example.
+- Passed lint, TypeScript, 50 Vitest cases, the production build, validation of nine exhibit pairs and four packs, and 36 Chromium cases on desktop and mobile. The axe sweep covered 20 page and viewport combinations without violations in the selected rules, horizontal overflow, or page exceptions.
+- Inspected and installed candidate archives for Core, Spec, CLI and MCP in a clean Node 26 consumer. Verified both regression outcomes, the registry import, OpenAI span import, OTLP reconstruction and the MCP stdio request. The catalog benchmark also detects 9/9 pairs on Node 24.23.0.
+- Rebuilt and installed the final local VSIX and wheel. The Python SDK conformance test passed after installation. Validated the unpublished MCP Registry metadata against the official JSON schema and checked that it matches the npm package name, namespace and candidate version.

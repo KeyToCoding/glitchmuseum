@@ -5,8 +5,11 @@ import {
   benchmarkCatalog,
   compareEvidence,
   createRegistry,
+  exportOtlpTools,
   importOtlpTools,
   importTrace,
+  isTraceFormat,
+  traceFormats,
   suggestEvidenceChecks,
   loadPortablePack,
   reportJson,
@@ -38,6 +41,7 @@ Usage:
   glitchmuseum pack verify <pack-id|portable-pack.json> [--fixture failing|corrected] [--json]
   glitchmuseum pack export <pack-id>
   glitchmuseum export <exhibit-id>
+  glitchmuseum export-otlp <observed.json>
   glitchmuseum registry --json
   glitchmuseum benchmark [--json]
   glitchmuseum bridge
@@ -139,14 +143,9 @@ async function main() {
   if (values.version || !command) throw new Error("Invalid version command.");
 
   if (command === "import-trace" && target && positionals.length === 4) {
-    if (
-      subcommand !== "claude-code" &&
-      subcommand !== "codex-exec" &&
-      subcommand !== "codex-session" &&
-      subcommand !== "gemini-cli"
-    )
+    if (!isTraceFormat(subcommand))
       throw new Error(
-        "Expected claude-code, codex-exec, codex-session or gemini-cli.",
+        "Choose a supported trace format. " + traceFormats.join(", "),
       );
     if (values["trace-id"] !== undefined || values.contract !== undefined)
       throw new Error("Unexpected import-trace option.");
@@ -182,6 +181,12 @@ async function main() {
     output(result.fixture);
     if (result.skippedSpans)
       console.error("Skipped " + result.skippedSpans + " non-tool spans.");
+    return 0;
+  }
+  if (command === "export-otlp" && subcommand && positionals.length === 2) {
+    if (values.contract !== undefined)
+      throw new Error("Unexpected export-otlp option.");
+    output(exportOtlpTools(await readLocalJson(subcommand)));
     return 0;
   }
   if (values.contract !== undefined && command !== "compare")

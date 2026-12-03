@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 test("the published workflows have a searchable local portal and registry", async ({
@@ -60,4 +61,42 @@ test("the browser benchmark measures each checked-in pair", async ({
   await page.getByRole("button", { name: "Run catalog benchmark" }).click();
   await expect(page.getByRole("status")).toContainText("9/9 pairs detected");
   await expect(page.getByRole("rowheader", { name: "GM-001" })).toBeVisible();
+});
+
+test("Studio builds and checks an editable minimum count rule", async ({
+  page,
+}) => {
+  await page.goto("./#/studio");
+  await page
+    .getByRole("combobox", { name: /Condition/ })
+    .selectOption("min-count");
+  await page.getByLabel("Event count").fill("1");
+  await page.getByRole("button", { name: "Validate both timelines" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Corrected timeline: pass",
+  );
+  await page.getByText("Inspect the complete export").click();
+  await expect(
+    page.locator("pre").filter({ hasText: "countAtLeast" }),
+  ).toBeVisible();
+});
+
+test("Studio reviews a local OTLP JSON fixture and omits the original identifiers", async ({
+  page,
+}) => {
+  await page.goto("./#/studio");
+  await page.getByLabel("Trace format").selectOption("otlp");
+  await page
+    .getByLabel(/Local trace file/)
+    .setInputFiles(
+      fileURLToPath(
+        new URL("../../../examples/traces/otlp-tool.json", import.meta.url),
+      ),
+    );
+  const preview = page.getByRole("group", { name: "Anonymized preview" });
+  await expect(
+    preview.getByText("1 tool events retained", { exact: false }),
+  ).toBeVisible();
+  await expect(preview.locator("pre")).toContainText('"spanStatus": "error"');
+  await expect(preview.locator("pre")).not.toContainText("1234567890abcdef");
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { digestJson } from "./fingerprint.js";
 import { guardJson } from "./input.js";
 import { schemaVersion } from "./schema.js";
 import { validateFixture } from "./validate.js";
@@ -86,6 +87,7 @@ export function importOtlpTools(
     );
   for (const record of tools) {
     if (
+      record.startTimeUnixNano === 0n ||
       record.endTimeUnixNano < record.startTimeUnixNano ||
       record.endTimeUnixNano > 18446744073709551615n
     )
@@ -132,5 +134,56 @@ export function importOtlpTools(
       finalState: {},
     }),
     skippedSpans: relevant.length - tools.length,
+  };
+}
+
+const recordedToolStatus = z.strictObject({
+  spanStatus: z.enum(["ok", "error", "unset"]),
+  durationNs: nanos,
+});
+
+/** Reconstruct only explicit OpenTelemetry tool evidence, using new identifiers. */
+export function exportOtlpTools(input: unknown) {
+  const fixture = validateFixture(input);
+  if (fixture.mode !== "observed")
+    throw new Error("Export from an observed fixture.");
+  const endTimes = [];
+  for (const event of fixture.events) {
+    if (event.type !== "tool_result" || !event.timestamp) continue;
+    const captured = recordedToolStatus.safeParse(event.output);
+    if (!captured.success) continue;
+    const end = BigInt(Date.parse(event.timestamp)) * 1000000n;
+    const start = end - captured.data.durationNs;
+    if (start <= 0n || end > 18446744073709551615n)
+      throw new Error(
+        "Tool evidence cannot be represented as an OTLP time interval.",
+      );
+    endTimes.push({
+      startTimeUnixNano: String(start),
+      endTimeUnixNano: String(end),
+      status: { code: { unset: 0, ok: 1, error: 2 }[captured.data.spanStatus] },
+    });
+  }
+  if (!endTimes.length)
+    throw new Error(
+      "No observed tool event has the required telemetry fields.",
+    );
+  const id = digestJson([fixture.exhibitId, endTimes]).slice(7, 39);
+  const spans = endTimes.map((timing, index) => ({
+    ...timing,
+    traceId: id,
+    spanId: String(index + 1).padStart(16, "0"),
+    name: "Reconstructed tool span",
+    attributes: [
+      { key: "gen_ai.operation.name", value: { stringValue: "execute_tool" } },
+      { key: "glitchmuseum.reconstructed", value: { boolValue: true } },
+    ],
+  }));
+  return {
+    resourceSpans: [
+      {
+        scopeSpans: [{ scope: { name: "glitchmuseum.reconstructed" }, spans }],
+      },
+    ],
   };
 }

@@ -20,3 +20,12 @@ See the [local evidence guide](LOCAL-EVIDENCE.md), [MCP configuration](../packag
 The release gate includes the hosted OS matrix, coordinated package versions,
 tarball and license inspection, and the published site smoke test. Run the
 local checks documented in [Progress](PROGRESS.md) before creating a release.
+
+## Adoption pilots
+
+- [FastMCP](../examples/mcp/) exercises a real tool failure over local MCP stdio.
+- [AutoEvals](../examples/autoevals/) checks a deterministic output score and an
+  observed receipt separately, using the existing evidence producer.
+- [ACP v1](LOCAL-EVIDENCE.md#additional-local-jsonl-formats) documents how
+  to convert recorded tool notifications into evidence. The checked-in sample
+  is protocol-based synthetic data.

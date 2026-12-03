@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { importOtlpTools } from "../src/index.js";
+import { exportOtlpTools, importOtlpTools } from "../src/index.js";
 
 const traceId = "0102030405060708090a0b0c0d0e0f10";
 const tool = {
@@ -59,4 +59,14 @@ test("OTLP picks OpenInference tool spans and rejects duplicate IDs without expo
   expect(() => importOtlpTools(input(tool, openInference), "GM-001")).toThrow(
     /Duplicate tool span IDs/,
   );
+});
+
+test("OTLP reconstruction round-trips retained timing and status without original IDs", () => {
+  const original = importOtlpTools(input(tool), "GM-001").fixture;
+  const reconstructed = exportOtlpTools(original);
+  const serialized = JSON.stringify(reconstructed);
+  expect(serialized).toContain("glitchmuseum.reconstructed");
+  expect(serialized).not.toContain(tool.traceId);
+  expect(serialized).not.toContain(tool.spanId);
+  expect(importOtlpTools(reconstructed, "GM-001").fixture).toEqual(original);
 });

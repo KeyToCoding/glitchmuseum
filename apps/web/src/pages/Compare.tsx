@@ -169,8 +169,31 @@ export default function Compare() {
         stable ID and type. Events numbered by local importers stay unpaired.
         Files and results stay in this tab.
       </p>
-      <div className="builder diff-inputs">
-        <h2>Choose two fixtures</h2>
+      <div className="actions">
+        <button
+          type="button"
+          className="button primary"
+          disabled={pending}
+          onClick={example}
+        >
+          Try The Phantom Test
+        </button>
+        {(before || after) && (
+          <button
+            type="button"
+            className="button text-button"
+            disabled={pending}
+            onClick={clear}
+          >
+            Clear fixtures
+          </button>
+        )}
+      </div>
+      <details
+        className="builder diff-inputs"
+        open={!comparison || pending || Boolean(error)}
+      >
+        <summary>Choose two fixtures and an optional contract</summary>
         <div className="builder-grid">
           {(["before", "after"] as const).map((side) => (
             <label key={side}>
@@ -205,37 +228,18 @@ export default function Compare() {
           />
           {contract && <small>Contract loaded</small>}
         </label>
-        {comparison && contract && !contractMatches && (
-          <p role="alert">
-            The contract exhibit ID does not match these fixtures.
-          </p>
-        )}
-        <div className="actions">
-          <button
-            type="button"
-            className="button subtle"
-            disabled={pending}
-            onClick={example}
-          >
-            Try The Phantom Test
-          </button>
-          {(before || after) && (
-            <button
-              type="button"
-              className="button text-button"
-              disabled={pending}
-              onClick={clear}
-            >
-              Clear fixtures
-            </button>
-          )}
-        </div>
-        {pending && <p role="status">Reading fixture…</p>}
-        {error && <p role="alert">{error}</p>}
-        {before && after && !sameExhibit && (
-          <p role="alert">Choose two fixtures for the same exhibit ID.</p>
-        )}
-      </div>
+      </details>
+      {comparison && contract && !contractMatches && (
+        <p role="alert">
+          The contract exhibit ID does not match these fixtures.
+        </p>
+      )}
+      {pending && <p role="status">Reading fixture…</p>}
+      {error && <p role="alert">{error}</p>}
+      {before && after && !sameExhibit && (
+        <p role="alert">Choose two fixtures for the same exhibit ID.</p>
+      )}
+
       {comparison && (
         <section
           className="diff-results"

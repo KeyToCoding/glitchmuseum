@@ -26,9 +26,10 @@ const draftSchema = z.strictObject({
   rules: z
     .array(
       z.strictObject({
-        kind: z.enum(["require", "forbid", "order"]),
+        kind: z.enum(["require", "forbid", "order", "min-count", "max-count"]),
         first: z.enum(signals),
         second: z.enum(signals),
+        count: z.number().int().min(0).max(256).optional(),
       }),
     )
     .max(64),

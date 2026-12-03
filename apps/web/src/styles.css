@@ -1308,3 +1308,19 @@ details summary {
   padding: 0.75rem;
   border-radius: 0.5rem;
 }
+
+.diff-inputs > summary {
+  margin-block: 0.8rem;
+  color: var(--ink);
+  font-weight: 650;
+}
+.diff-page input[type="file"]::file-selector-button,
+.trace-drop input[type="file"]::file-selector-button {
+  margin-inline-end: 0.6rem;
+  padding: 0.28rem 0.56rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}

@@ -98,6 +98,10 @@ function Timeline({
                 onChange={(e) => edit(i, { description: e.target.value })}
               />
             </label>
+            <details>
+              <summary>Inspect event evidence</summary>
+              <pre tabIndex={0}>{JSON.stringify(event, null, 2)}</pre>
+            </details>
             {event.type === "tool_result" && (
               <label>
                 Reported outcome
@@ -410,6 +414,13 @@ export default function Builder() {
             <option value="codex-exec">Codex exec --json</option>
             <option value="codex-session">Codex session JSONL</option>
             <option value="gemini-cli">Gemini CLI session</option>
+            <option value="openai-agents">
+              OpenAI Agents SDK span exports (JSONL)
+            </option>
+            <option value="acp-v1">Agent Client Protocol v1 JSONL</option>
+            <option value="langchain-v2">
+              LangChain V2 stream events (JSONL)
+            </option>
             <option value="otlp">
               OpenTelemetry OTLP JSON (including OpenInference)
             </option>
@@ -462,6 +473,19 @@ export default function Builder() {
             Suggested rules are hypotheses. Missing receipts can reflect
             incomplete capture and explicit errors can be expected.
           </p>
+          {suggestions.length > 0 && (
+            <ul>
+              {suggestions.map((rule) => (
+                <li key={rule.kind + rule.first}>
+                  {rule.kind === "forbid"
+                    ? "The recording explicitly marks a tool receipt as an error."
+                    : rule.kind === "require"
+                      ? "At least one call appears without any retained tool receipt."
+                      : "A retained call and tool receipt use the same anonymous call number."}
+                </li>
+              ))}
+            </ul>
+          )}
           {suggestions.length > 0 && (
             <button
               className="button subtle"
@@ -596,6 +620,12 @@ export default function Builder() {
                 <option value="require">Require event</option>
                 <option value="forbid">Forbid event</option>
                 <option value="order">Require event before another</option>
+                <option value="min-count">
+                  Minimum number of matching events
+                </option>
+                <option value="max-count">
+                  Maximum number of matching events
+                </option>
               </select>
             </label>
             {(
@@ -618,6 +648,22 @@ export default function Builder() {
                 </select>
               </label>
             ))}
+            {(rule.kind === "min-count" || rule.kind === "max-count") && (
+              <label>
+                Event count
+                <input
+                  type="number"
+                  min={0}
+                  max={256}
+                  value={rule.count ?? 1}
+                  onChange={(event) => {
+                    const value = event.currentTarget.valueAsNumber;
+                    if (Number.isInteger(value) && value >= 0 && value <= 256)
+                      editRule(i, { count: value });
+                  }}
+                />
+              </label>
+            )}
           </div>
           <button
             className="button subtle"

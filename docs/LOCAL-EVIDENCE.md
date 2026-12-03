@@ -61,3 +61,40 @@ the sitemap. Each case summary links to the existing interactive route.
 Run `npm run cli -- benchmark --json` or open Benchmark Lab in the
 developer portal. For CI integration and the JUnit output, see the
 [GitHub Action guide](GITHUB-ACTION.md).
+
+### Reconstruct a portable OTLP fixture
+
+```sh
+npm run --silent cli -- import-otlp examples/traces/otlp-tool.json GM-005 > observed.json
+npm run --silent cli -- export-otlp observed.json > reconstructed-otlp.json
+```
+
+Reconstruction requires an observed fixture with explicit `spanStatus`,
+`durationNs` and completion time for each exported tool event. The OTLP
+output has newly assigned IDs and a `glitchmuseum.reconstructed` marker.
+The timestamp uses the milliseconds retained in GlitchSpec. Review the
+timestamp and elapsed time before sharing the export.
+
+## Additional local JSONL formats
+
+- `openai-agents` reads one OpenAI Agents SDK trace as line-delimited export
+  records. It retains completed function spans and records an error flag
+  only when the SDK supplies an error. The fixture was generated using SDK
+  0.26.2 and [a local producer](../examples/traces/emit_agents_sdk.py) with
+  the default exporters removed. Inputs, error text, output, timestamps and
+  original identifiers are discarded. See the [SDK tracing reference](https://openai.github.io/openai-agents-python/tracing/).
+- `acp-v1` reads JSON-RPC records for one Agent Client Protocol session. It
+  retains tool notifications and explicit completed or failed statuses.
+  The checked-in sample is synthetic and follows
+  [ACP v1 tool calls](https://agentclientprotocol.com/protocol/v1/tool-calls).
+- `langchain-v2` reads one run's line-delimited V2 StreamEvents, retaining
+  tool start and end records. It correlates them by anonymous run numbers
+  and drops data, names and metadata. An end event records completion
+  with an unknown outcome. The included fixture was captured offline with
+  LangGraph 1.2.25 and LangChain Core 1.6.6 using the
+  [local producer](../examples/traces/emit_langgraph.py). Use the same format with producers that
+  expose these events. See the [LangChain reference](https://reference.langchain.com/python/langchain-core/runnables/base/Runnable/astream_events).
+
+Use `npm run --silent cli -- import-trace <format> <recording.jsonl> GM-005`
+to create an observed fixture, or open the file in Studio to review
+what will be retained. Each file should contain one recording.
