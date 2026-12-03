@@ -1209,3 +1209,73 @@ details summary {
     flex-wrap: wrap;
   }
 }
+
+.diff-page.inner-page {
+  padding-block: clamp(2rem, 4vw, 4rem);
+}
+.diff-page h1 {
+  font-size: clamp(2.6rem, 5vw, 4.7rem);
+}
+.diff-page .page-intro {
+  margin-block: 0.7rem 1.15rem;
+  font-size: 1rem;
+}
+.diff-page .diff-inputs h2,
+.diff-page .diff-results h2 {
+  font-size: clamp(1.6rem, 3vw, 2.38rem);
+}
+.diff-inputs {
+  margin-bottom: 2rem;
+}
+.diff-results {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+.diff-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-block: 0.65rem;
+}
+.diff-status {
+  min-height: 1.5rem;
+  padding: 0.55rem 0.75rem;
+  background: #19212c;
+  color: #c1d9f4;
+}
+.diff-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+.diff-event,
+.diff-suggestion {
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.diff-event + .diff-event {
+  border-left: 1px solid var(--line);
+}
+.diff-event p,
+.diff-suggestion p {
+  margin-block: 0.4rem;
+}
+.diff-event .code-block {
+  max-height: 18rem;
+}
+.diff-suggestion {
+  border-block-end: 1px solid var(--line);
+  max-width: 48rem;
+}
+@media (max-width: 590px) {
+  .diff-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diff-event + .diff-event {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

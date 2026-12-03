@@ -88,3 +88,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - The Lab starts at 694 px on the 390 px viewport, down from 2771 px on the public homepage. On the 1440 px viewport it starts at 312 px, down from 2021 px. The initial JS file shrank from 448918 to 444398 bytes, or from 133871 to 132358 bytes under the same gzip command.
 - Checked layout at 375, 390, 768, 1024, 1440 and 1920 px. No horizontal overflow or JavaScript page errors in the homepage sweep. Desktop and mobile screenshots were inspected. Axe reported no violations in the selected WCAG rules on five routes at two viewport sizes.
 - Passed lint, TypeScript, production build, 32 unit tests, 20 Playwright desktop/mobile tests, and validation of 9 exhibit pairs and 4 packs. Installed the published CLI with the homepage npm command in an independent project and verified it reports 0.2.0.
+
+## Agent Diff first local slice · 2026-12-03
+
+- Added a strict fixture comparator to Core and a lazy-loaded Studio comparison route. The route supports local file selection, synchronized before/after inspection, next/previous difference, and export of a summary without event payloads.
+- Added deterministic checks for exact matches, unmatched event types, object key order, true relative reordering, invalid input and unrelated exhibit IDs. Browser tests exercised the bundled case, locally selected files, safe JSON summary, and an eventExists candidate that fails on the failing fixture and passes on corrected evidence.
+- Passed lint, TypeScript, production build, 36 unit tests, 24 desktop/mobile browser tests, and validation of 9 exhibit pairs and 4 packs. Axe found no violations in the selected WCAG rules on six routes across two sizes.

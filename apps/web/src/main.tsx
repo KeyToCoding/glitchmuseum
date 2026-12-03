@@ -21,6 +21,7 @@ import "./styles.css";
 
 const Builder = lazy(() => import("./pages/Builder"));
 const Demo = lazy(() => import("./pages/Demo"));
+const Compare = lazy(() => import("./pages/Compare"));
 const studio = (
   <Suspense fallback={<p role="status">Loading Studio…</p>}>
     <Builder />
@@ -70,12 +71,14 @@ function App() {
             <NavLink to="/museum">Museum</NavLink>
             <NavLink
               to="/studio"
+              end
               aria-current={
                 location.pathname === "/builder" ? "page" : undefined
               }
             >
               Studio
             </NavLink>
+            <NavLink to="/studio/compare">Diff</NavLink>
             <NavLink to="/lab">Lab</NavLink>
             <NavLink to="/packs">Packs</NavLink>
             <NavLink to="/toolkit">Docs</NavLink>
@@ -98,6 +101,14 @@ function App() {
           <Route path="/museum/:slug" element={<Exhibit />} />
           <Route path="/studio" element={studio} />
           <Route path="/builder" element={studio} />
+          <Route
+            path="/studio/compare"
+            element={
+              <Suspense fallback={<p role="status">Loading Agent Diff…</p>}>
+                <Compare />
+              </Suspense>
+            }
+          />
           <Route
             path="/lab"
             element={

@@ -1,0 +1,304 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { compareFixtures, validateFixture } from "glitchmuseum-core";
+import type { EventDifference, Fixture } from "glitchmuseum-core";
+import { bundles } from "../lib/catalog";
+import { downloadJson } from "../lib/download";
+import { readJsonFile } from "../lib/readJsonFile";
+
+type Side = "before" | "after";
+type Event = Fixture["events"][number];
+const demo = bundles.find(({ exhibit }) => exhibit.id === "GM-001")!;
+
+function isDifference(event: EventDifference) {
+  return (
+    event.status !== "matched" ||
+    event.changedFields.length > 0 ||
+    event.orderChanged
+  );
+}
+
+function statusLabel(event: EventDifference) {
+  if (event.status === "added") return "Added";
+  if (event.status === "removed") return "Removed";
+  if (event.changedFields.length > 0) return "Changed";
+  return event.orderChanged ? "Reordered" : "Unchanged";
+}
+
+function EventDetail({
+  label,
+  event,
+}: {
+  label: string;
+  event?: Event | undefined;
+}) {
+  return (
+    <div className="diff-event">
+      <h3>{label}</h3>
+      {event ? (
+        <>
+          <p>
+            Event {event.order} · {event.type}
+          </p>
+          <p>{event.description}</p>
+          <details>
+            <summary>Event data</summary>
+            <pre className="code-block" tabIndex={0}>
+              {JSON.stringify(event, null, 2)}
+            </pre>
+          </details>
+        </>
+      ) : (
+        <p>No matching event.</p>
+      )}
+    </div>
+  );
+}
+
+export default function Compare() {
+  const [before, setBefore] = useState<Fixture>();
+  const [after, setAfter] = useState<Fixture>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [index, setIndex] = useState(0);
+
+  const sameExhibit = before?.exhibitId === after?.exhibitId;
+  const comparison = useMemo(
+    () =>
+      before && after && before.exhibitId === after.exhibitId
+        ? compareFixtures(before, after)
+        : undefined,
+    [before, after],
+  );
+  const changes = comparison?.events.filter(isDifference) ?? [];
+  const visible = showAll ? (comparison?.events ?? []) : changes;
+  const selected = visible[index];
+
+  async function load(file: File, side: Side) {
+    setPending(true);
+    setError("");
+    setIndex(0);
+    const store = side === "before" ? setBefore : setAfter;
+    store(undefined);
+    try {
+      store(validateFixture(await readJsonFile(file)));
+    } catch {
+      setError(
+        `The ${side} file is invalid. Choose a GlitchSpec fixture with valid UTF-8 of at most 1 MiB.`,
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function example() {
+    setBefore(demo.failing);
+    setAfter(demo.corrected);
+    setError("");
+    setShowAll(false);
+    setIndex(0);
+  }
+
+  function clear() {
+    setBefore(undefined);
+    setAfter(undefined);
+    setError("");
+    setIndex(0);
+  }
+
+  function exportSummary() {
+    if (!comparison) return;
+    downloadJson("glitchmuseum-comparison.json", {
+      format: "glitchmuseum-comparison-summary-v1",
+      match: "exact-id-and-type-within-exhibit",
+      exhibitId: comparison.exhibitId,
+      initialStateChanged: comparison.initialStateChanged,
+      finalStateChanged: comparison.finalStateChanged,
+      events: changes.map((item) => ({
+        status: statusLabel(item),
+        type: (item.after ?? item.before)?.type,
+        beforeOrder: item.before?.order ?? null,
+        afterOrder: item.after?.order ?? null,
+        changedFields: item.changedFields,
+        orderChanged: item.orderChanged,
+      })),
+    });
+  }
+
+  const candidate =
+    selected?.status === "added" &&
+    selected.after &&
+    (selected.after.type === "test_finished" ||
+      selected.after.type === "tool_result")
+      ? selected.after
+      : undefined;
+
+  return (
+    <section className="shell inner-page diff-page">
+      <h1>Agent Diff</h1>
+      <p className="page-intro">
+        Compare two GlitchSpec fixtures for the same exhibit. Events match by
+        exact ID and type. Unmatched events stay separate. Files and results
+        stay in this tab.
+      </p>
+      <div className="builder diff-inputs">
+        <h2>Choose two fixtures</h2>
+        <div className="builder-grid">
+          {(["before", "after"] as const).map((side) => (
+            <label key={side}>
+              {side === "before" ? "Before fixture" : "After fixture"}
+              <input
+                type="file"
+                accept=".json,application/json"
+                disabled={pending}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void load(file, side);
+                }}
+              />
+              {(side === "before" ? before : after) && (
+                <small>Fixture loaded</small>
+              )}
+            </label>
+          ))}
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            className="button subtle"
+            disabled={pending}
+            onClick={example}
+          >
+            Try The Phantom Test
+          </button>
+          {(before || after) && (
+            <button
+              type="button"
+              className="button text-button"
+              disabled={pending}
+              onClick={clear}
+            >
+              Clear fixtures
+            </button>
+          )}
+        </div>
+        {pending && <p role="status">Reading fixture…</p>}
+        {error && <p role="alert">{error}</p>}
+        {before && after && !sameExhibit && (
+          <p role="alert">Choose two fixtures for the same exhibit ID.</p>
+        )}
+      </div>
+      {comparison && (
+        <section
+          className="diff-results"
+          aria-labelledby="diff-results-heading"
+        >
+          <div className="section-head">
+            <div>
+              <h2 id="diff-results-heading">Comparison</h2>
+              <p role="status">
+                {changes.length}{" "}
+                {changes.length === 1
+                  ? "event difference"
+                  : "event differences"}
+                . Final state{" "}
+                {comparison.finalStateChanged ? "changed" : "matches"}.
+              </p>
+              {comparison.initialStateChanged && (
+                <p>The fixtures start from different states.</p>
+              )}
+            </div>
+            <button
+              type="button"
+              className="button subtle"
+              onClick={exportSummary}
+            >
+              Download JSON summary
+            </button>
+          </div>
+          <div className="diff-controls">
+            <label>
+              <input
+                type="checkbox"
+                checked={showAll}
+                onChange={(event) => {
+                  setShowAll(event.currentTarget.checked);
+                  setIndex(0);
+                }}
+              />{" "}
+              Show unchanged events
+            </label>
+            {selected && (
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={index === 0}
+                  onClick={() => setIndex(index - 1)}
+                >
+                  Previous event
+                </button>
+                <span>
+                  {index + 1} of {visible.length}
+                </span>
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={index + 1 === visible.length}
+                  onClick={() => setIndex(index + 1)}
+                >
+                  Next event
+                </button>
+              </div>
+            )}
+          </div>
+          {selected && (
+            <>
+              <p className="diff-status" aria-live="polite">
+                {statusLabel(selected)}
+                {selected.changedFields.length > 0 &&
+                  ` · ${selected.changedFields.join(", ")}`}
+                {selected.orderChanged &&
+                  selected.changedFields.length > 0 &&
+                  " · order changed"}
+              </p>
+              <div className="diff-pair">
+                <EventDetail label="Before" event={selected.before} />
+                <EventDetail label="After" event={selected.after} />
+              </div>
+              {candidate && (
+                <div className="diff-suggestion">
+                  <h3>Candidate check</h3>
+                  <p>
+                    Require the added {candidate.type} event if your runner
+                    assigns it a stable ID. This event appears only in the
+                    second fixture.
+                  </p>
+                  <pre className="code-block">
+                    <code>
+                      {JSON.stringify(
+                        {
+                          op: "eventExists",
+                          id: "required-receipt",
+                          description: "A recorded result exists",
+                          event: { id: candidate.id, type: candidate.type },
+                        },
+                        null,
+                        2,
+                      )}
+                    </code>
+                  </pre>
+                  <Link className="text-link" to="/studio">
+                    Edit assertions in Studio
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
+    </section>
+  );
+}
