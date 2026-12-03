@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
         env:
+          VITE_GM_ACTION_SHA: ${{ vars.GLITCHMUSEUM_ACTION_SHA }}
           VITE_GITHUB_REPOSITORY: ${{ github.repository }}
           VITE_SITE_URL: ${{ vars.GLITCHMUSEUM_SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
       - run: npm run validate:exhibits

@@ -10,6 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import { Artifact } from "../components/Artifact";
 import { ExhibitCard } from "../components/ExhibitCard";
+import { LocalLab } from "../components/LocalLab";
 import { Lab } from "../components/Lab";
 import { bundles, packs } from "../lib/catalog";
 
@@ -203,6 +204,7 @@ export function Demo() {
         Run the same checks against the two fixtures for The Phantom Test.
       </p>
       <Lab bundle={bundle} />
+      <LocalLab />
     </section>
   );
 }

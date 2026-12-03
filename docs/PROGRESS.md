@@ -55,3 +55,10 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - The full local gate passed lint, strict TypeScript, 31 Vitest cases, the production build, validation of nine exhibits and four packs, and 16 browser tests. The action driver passed, detected a regression and rejected missing input in a separate consumer workspace. Its GitHub-hosted run remains pending.
 - Installed all three v0.2.0 archives into a clean consumer. Verified both API verdicts, schema imports, the trace import export and the CLI's corrected GM-009 case. The standalone FastMCP example returned a real tool error and verified both local handoff outcomes.
 - The release notes and installation guides are prepared. Publication and hosted checks are the next milestone.
+
+## Publication checks
+
+- The initial v0.2.0 branch passed hosted CI on Linux, Windows and macOS, including its composite Action smoke test.
+- Added local contract and observed fixture evaluation in the Lab, a minimal Markdown share report and an Action generator gated on a verified release commit. The Integration Kit pairs TypeScript and Python evidence emitters with the same portable contract.
+
+- The local Lab and generator checks passed in desktop and mobile Chromium. PR #7 passed CI on all three platforms and was merged with its original attribution.

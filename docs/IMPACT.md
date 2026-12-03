@@ -10,3 +10,13 @@ Record each verified integration with the consumer repository, exact commit or r
 2. Invite maintainers of agent frameworks, MCP tool projects, evaluation tooling, and coding-agent integrations to try a small contract for a recurring failure.
 3. Collect feedback on adapter effort, fixture fidelity, and false positives. Publish revisions linked to consented issues and concrete regressions.
 4. Track maintenance, usage, and dependents over time. Update claims only from linked evidence.
+
+## Public evidence
+
+| Date (UTC) | Evidence | Classification |
+| --- | --- | --- |
+| 2026-12-03 | [PR #7 by hub-mayank](https://github.com/fulminegit/glitchmuseum/pull/7) clarified missing-fixture diagnostics and added a regression test. The changes passed the [three-platform CI](https://github.com/fulminegit/glitchmuseum/actions/runs/47030500775) and were merged. | One external contributor with a merged PR |
+| 2026-12-03 | [PR #6](https://github.com/fulminegit/glitchmuseum/pull/6) proposed coverage and documentation for required evidence. | Open external contribution |
+| 2026-12-03 | [Up For Grabs #6543](https://github.com/up-for-grabs/up-for-grabs.net/pull/6543) | Pending listing request |
+
+The FastMCP example and the TypeScript and Python consumers are maintainer-run checks. Downstream workflows, independent adoption and registry downloads remain unverified.

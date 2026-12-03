@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download } from "lucide-react";
+import { ActionGenerator } from "../components/ActionGenerator";
 import { Link } from "react-router-dom";
 import schemaUrl from "../../../../packages/spec/exhibit.schema.json?url";
 import {
@@ -126,6 +127,7 @@ export function Toolkit() {
           ].join("\n")}
         </code>
       </pre>
+      <ActionGenerator />
       <h2>Verify external evidence</h2>
       <p>
         Download a bundle, capture your own events and state as an observed
@@ -172,6 +174,17 @@ export function Contribute() {
       <Link className="button" to="/builder">
         Create an exhibit in the visual builder
       </Link>
+      {repositoryUrl && (
+        <a
+          className="button subtle"
+          href={
+            repositoryUrl +
+            "/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22"
+          }
+        >
+          Browse good first issues
+        </a>
+      )}
       <ol className="contribute-steps">
         <li>
           Pick a category and describe a behavior that an observable assertion
