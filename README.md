@@ -102,3 +102,10 @@ Software and schemas use the [Apache License 2.0](LICENSE). Original exhibits, f
 ## Author and run your own regression
 
 Open the visual builder from the museum navigation on this development branch. [Import and review a local trace](docs/TRACE-TO-TEST.md), [evaluate it in GitHub Actions](docs/GITHUB-ACTION.md), or adapt the [FastMCP example](examples/mcp/).
+
+## Next Generation development
+
+The development branch contains a local release candidate. Follow the
+[development guide](docs/NEXT-GENERATION.md) for Studio projects, local MCP
+configuration, the Python SDK, the VS Code candidate and the benchmark.
+The install command above selects the currently published release.

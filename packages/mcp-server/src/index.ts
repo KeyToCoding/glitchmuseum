@@ -12,6 +12,10 @@ import {
 } from "glitchmuseum-core";
 import type { Bundle } from "glitchmuseum-core";
 
+const metadata = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
+
 const bundledCatalog = JSON.parse(
   await readFile(new URL("./catalog.json", import.meta.url), "utf8"),
 ) as { bundles: Bundle[] };
@@ -49,7 +53,10 @@ function checked(operation: () => unknown) {
 }
 
 serveStdio(() => {
-  const server = new McpServer({ name: "glitchmuseum", version: "0.3.0" });
+  const server = new McpServer({
+    name: "glitchmuseum",
+    version: metadata.version,
+  });
   server.registerTool(
     "search_exhibits",
     {

@@ -111,3 +111,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - A clean consumer exercised the composite Action driver with exit codes 0, 1 and 2, valid JUnit files for both evaluated outcomes, and a count-only job summary. The npm audit registry reported zero production advisories in the checked lockfile.
 - Lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 Chromium tests on desktop and mobile passed. The local axe sweep found no violations in the selected rules, horizontal overflow or JavaScript exceptions across 20 page/viewport combinations.
 - The VS Code extension host registered all four commands. Its validation command produced zero diagnostics for a valid bundle and one for invalid evidence. Package icons and bundled dependency licenses are included in the VSIX build. Full dialog-based verification and import tests remain open.
+
+## Next Generation release candidate · 2026-12-03
+
+- Aligned the Core, Spec, CLI and MCP package versions and dependency pins to 0.3.0-rc.1. Generated the standalone registry schema and included it in the Spec package.
+- Ran a clean lockfile install, lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 desktop/mobile Chromium cases on Windows with Node 26.
+- Inspected all four local npm archives and installed them together into an empty consumer directory. Verified the Core verdicts, a Spec subpath import, CLI registry and verification commands, and MCP requests from the official client over stdio. The candidate archives are local.

@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -32,7 +38,10 @@ describe("CLI entry point", () => {
     expect(cli("verify", "GM-001", "--observed", "").status).toBe(2);
     expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(9);
     expect(cli("--help").stdout).toContain("--observed");
-    expect(cli("--version").stdout.trim()).toBe("0.2.0");
+    const { version } = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    );
+    expect(cli("--version").stdout.trim()).toBe(version);
   });
 
   it("imports a local Gemini journal into an observed fixture", () => {

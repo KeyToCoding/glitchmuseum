@@ -49,7 +49,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "glitchmuseum-core": "0.2.0"
+    "glitchmuseum-core": "0.3.0-rc.1"
   },
   "devDependencies": {
     "@types/vscode": "1.100.0",
