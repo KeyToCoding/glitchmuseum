@@ -18,7 +18,7 @@ export default function Benchmark() {
         describe this browser and device.
       </p>
       <button
-        className="button"
+        className="button primary"
         onClick={() => setResults(benchmarkCatalog(bundles))}
       >
         Run catalog benchmark
@@ -28,7 +28,7 @@ export default function Benchmark() {
           <p role="status">
             {detected}/{results.length} pairs detected
           </p>
-          <table>
+          <table className="workbench-table">
             <caption>Median check time in milliseconds</caption>
             <thead>
               <tr>
@@ -42,12 +42,16 @@ export default function Benchmark() {
                 <tr key={result.exhibitId}>
                   <th scope="row">{result.exhibitId}</th>
                   <td>
-                    {result.failing.status.toUpperCase()} ·{" "}
-                    {result.failing.medianMs?.toFixed(2)} ms
+                    {result.failing.status.toUpperCase()}{" "}
+                    <span className="measure">
+                      {result.failing.medianMs?.toFixed(2)} ms
+                    </span>
                   </td>
                   <td>
-                    {result.corrected.status.toUpperCase()} ·{" "}
-                    {result.corrected.medianMs?.toFixed(2)} ms
+                    {result.corrected.status.toUpperCase()}{" "}
+                    <span className="measure">
+                      {result.corrected.medianMs?.toFixed(2)} ms
+                    </span>
                   </td>
                 </tr>
               ))}

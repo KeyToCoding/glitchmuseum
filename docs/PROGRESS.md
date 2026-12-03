@@ -130,3 +130,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 
 - Opened draft PR #21 and started the hosted compatibility matrix. The first run passed Linux and Windows. The Intel macOS job exceeded Vitest's default per-test timeout while one CLI test launched seven Node processes. Split the checks into two tests and kept the individual subprocess limits.
 - A root build is tested separately from the historical GitHub Pages subpath. Desktop and mobile Chromium followed the legacy exhibit URL, retained its query and fragment, and found the new sitemap and static exhibit page. Page metadata follows the configured HTTPS site URL. Production retains the existing host until the migration is verified.
+
+- Added a keyboard-searchable exhibit and page index, compact mobile navigation, a revised application palette, and a readable benchmark table. Split catalog routes and search into on-demand chunks. The initial gzip JS bundle fell from 138.59 kB in RC2 to 133.60 kB in the production preview.
+- The Lab now exports a count-only JSON summary alongside the detailed local report. Browser tests verify that it contains only fixed fields and numbered assertion outcomes.
+- The visual sweep covered 16 routes at six widths. Axe checked 32 desktop/mobile combinations using selected WCAG rules. Six focused desktop/mobile tests verified search navigation, schema download and real reports.

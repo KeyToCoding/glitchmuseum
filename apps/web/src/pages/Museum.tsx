@@ -120,9 +120,6 @@ export function Museum() {
 
   return (
     <section className="shell inner-page">
-      <p className="eyebrow">
-        <span className="pixel" /> The collection
-      </p>
       <h1>Museum Explorer</h1>
       <p className="page-intro">
         Inspect the evidence behind recurring agent failures and take a

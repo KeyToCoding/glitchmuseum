@@ -37,7 +37,7 @@ jobs:
         env:
           VITE_SITE_URL: https://preview.example/
       - if: runner.os == 'Linux'
-        run: npm run test:e2e -- --project desktop domain.spec.ts
+        run: npm run test:e2e -- --workers 1 domain.spec.ts
         env:
           GLITCHMUSEUM_TEST_BASE: /
       - if: runner.os == 'Linux'

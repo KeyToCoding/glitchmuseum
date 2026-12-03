@@ -167,6 +167,28 @@ export function Lab({
               <button
                 className="button subtle"
                 onClick={() =>
+                  downloadJson("glitchmuseum-check-summary.json", {
+                    format: "glitchmuseum-check-summary-v1",
+                    fixture: report.fixture,
+                    verdict: report.status,
+                    counts: report.counts,
+                    checks: report.results.map(
+                      ({ operator, passed }, index) => ({
+                        number: index + 1,
+                        operator,
+                        passed,
+                      }),
+                    ),
+                  })
+                }
+              >
+                Download JSON summary
+              </button>
+            )}
+            {report && (
+              <button
+                className="button subtle"
+                onClick={() =>
                   downloadJson(exhibit.id + "-" + mode + "-report.json", report)
                 }
               >

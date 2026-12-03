@@ -46,6 +46,22 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
   await page.getByRole("button", { name: "Corrected mode" }).click();
   await page.getByRole("button", { name: "Run checks" }).click();
   await expect(page.getByRole("status")).toContainText("3 passed");
+  const summaryDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download JSON summary" }).click();
+  const summary = await summaryDownload;
+  expect(summary.suggestedFilename()).toBe("glitchmuseum-check-summary.json");
+  const safeJson = parseJson(await readFile(await summary.path(), "utf8"));
+  expect(safeJson).toEqual({
+    format: "glitchmuseum-check-summary-v1",
+    fixture: "corrected",
+    verdict: "pass",
+    counts: { total: 3, passed: 3, failed: 0 },
+    checks: [
+      { number: 1, operator: "eventExists", passed: true },
+      { number: 2, operator: "eventOrder", passed: true },
+      { number: 3, operator: "eventExists", passed: true },
+    ],
+  });
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download report" }).click();
   const report = await download;
