@@ -12,8 +12,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/fulminegit/glitchmuseum.git"
+    "url": "https://github.com/fulminegit/glitchmuseum.git",
+    "directory": "packages/vscode"
   },
+  "keywords": [
+    "agent testing",
+    "regression testing",
+    "GlitchSpec",
+    "tool calls",
+    "local evidence"
+  ],
   "categories": [
     "Testing"
   ],

@@ -83,7 +83,7 @@ export default defineConfig({
               attrs: {
                 property: "og:image:alt",
                 content:
-                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
               },
             },
             {
@@ -96,7 +96,7 @@ export default defineConfig({
               attrs: {
                 name: "twitter:image:alt",
                 content:
-                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
               },
             },
           );

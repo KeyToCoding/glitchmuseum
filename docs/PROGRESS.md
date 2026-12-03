@@ -137,3 +137,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 
 - The Python 0.3.0 distribution now includes both license files and a manually dispatched Trusted Publisher workflow with isolated upload permissions. A locally built wheel and its source archive passed inspection. The installed wheel passed the shared-evaluator test on Python 3.12. The hosted matrix covers the supported floor and two newer Python versions.
 - Staged stable npm workspace versions and kept the production domain on its current configuration during DNS preparation. The draft's layout and routing check passed on Linux, Windows, and macOS before version staging.
+
+- The stable staging commit passed [all six hosted jobs](https://github.com/fulminegit/glitchmuseum/actions/runs/47228115453), including Linux, Windows, macOS, and Python 3.10, 3.12 and 3.14. A fresh consumer installed the four inspected npm archives and verified Core, Spec, CLI and MCP stdio on Node 24 and 26. The CLI returned 0 for corrected evidence and 1 for the regression. The production dependency audit reported zero known vulnerabilities at the time of the check.
+
+- Published Core, Spec, CLI and MCP 0.3.0 to npm in dependency order. The four registry archive integrity values match the inspected archives. A new consumer verified all four packages on Node 24 and 26 after installing from the public registry and repeating the lockfile install. The desktop and mobile production preview passed 38 browser checks. The two root-only cases ran separately in the hosted Linux job.

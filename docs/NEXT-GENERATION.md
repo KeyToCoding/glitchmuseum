@@ -1,6 +1,4 @@
-# Next Generation release candidate
-
-This document tracks features tested in the development checkout.
+# GlitchMuseum v0.3.0 workflows
 
 - Compare two recordings and apply one contract to both in Agent Diff.
 - Import local evidence in Studio and save or reopen editable project files.
@@ -8,11 +6,11 @@ This document tracks features tested in the development checkout.
   fixtures. The separate FastMCP example exercises an actual local tool error.
 - Search the fixture registry, download its machine-readable manifest, or
   measure local catalog checks in Benchmark Lab.
-- Run a local MCP stdio server with the official SDK, verify from the VS Code
-  candidate, or embed the shared evaluator through the Python SDK.
+- Run the MCP stdio server, verify evidence in VS Code, or use the shared
+  evaluator through the Python SDK.
 - Import OTLP/HTTP JSON tool spans and Gemini CLI recordings. Review the
   supported formats and retained fields before exporting data.
-- Use the Action's generated JUnit report and job summary to inspect CI checks.
+- Use the Action's JUnit report to inspect CI checks.
 
 See the [local evidence guide](LOCAL-EVIDENCE.md), [MCP configuration](../packages/mcp-server/README.md),
 [VS Code installation](../packages/vscode/README.md), and [Python SDK](../sdk/python/README.md).

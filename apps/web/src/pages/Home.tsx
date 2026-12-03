@@ -73,7 +73,7 @@ export function Home() {
           </div>
         </div>
         <div className="hero-install">
-          <code>npm install --save-dev glitchmuseum@0.2.0</code>
+          <code>npm install --save-dev --save-exact glitchmuseum@0.3.0</code>
           <Link to="/toolkit">
             Quick start <ArrowRight size={14} aria-hidden="true" />
           </Link>

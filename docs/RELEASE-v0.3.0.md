@@ -19,7 +19,16 @@ to work.
 - **Catalog** adds a validated registry manifest, Benchmark Lab, local run
   history and static case summaries for indexing.
 
-See [tested behavior and outstanding checks](PROGRESS.md) and the [local
-evidence reference](LOCAL-EVIDENCE.md) before upgrading. Existing users can
-keep the same contract files and change the pinned CLI or Action version
-after the new version is published.
+See the [migration guide](MIGRATE-0.3.md), [testing record](PROGRESS.md)
+and [local evidence reference](LOCAL-EVIDENCE.md). Existing users can keep
+their contract files and change the pinned CLI or Action version.
+
+```sh
+npm install --save-dev --save-exact glitchmuseum@0.3.0
+npx --no-install glitchmuseum verify GM-001 --fixture corrected
+```
+
+[Core](https://www.npmjs.com/package/glitchmuseum-core/v/0.3.0) ·
+[Spec](https://www.npmjs.com/package/glitchmuseum-spec/v/0.3.0) ·
+[CLI](https://www.npmjs.com/package/glitchmuseum/v/0.3.0) ·
+[MCP](https://www.npmjs.com/package/glitchmuseum-mcp/v/0.3.0)

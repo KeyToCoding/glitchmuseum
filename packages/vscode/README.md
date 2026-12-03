@@ -1,18 +1,25 @@
 # GlitchMuseum for VS Code
 
-Build the repository with `npm ci` and `npm run build`. Install the candidate
-VSIX with the editor's **Extensions: Install from VSIX** command. The
-extension requires VS Code 1.100 or later and a trusted workspace.
+Validate GlitchSpec contracts, check recorded tool evidence, and inspect
+regression results in the editor. The extension requires VS Code 1.100 or
+later and a trusted workspace.
+
+Install the VSIX with the editor's **Extensions: Install from VSIX** command.
+To build from source, run `npm ci` and `npm run build` from the repository root.
 
 - Open a GlitchSpec bundle and run **GlitchMuseum: Validate Contract**.
 - Run **GlitchMuseum: Verify Recorded Evidence** and select a bundle and
   recorded JSON fixture. The extension opens a Markdown report with
   PASS and FAIL rows and marks failed assertions in the Problems panel.
 
-The commands use the same local evaluator as the CLI. Recorded file
-references are data for assertions and are never opened by the evaluator.
-
 - Run **GlitchMuseum: Import Local Trace** to turn a selected Claude Code,
-  Codex or Gemini CLI recording into an editable observed fixture. Review
-  the new document before saving.
+  Codex, Gemini CLI, OpenAI Agents SDK, ACP, LangChain, or OTLP recording in
+  a supported format into an editable observed fixture.
 - Run **GlitchMuseum: Explore Exhibit** to inspect a built-in bundle offline.
+
+## Data and privacy
+
+The extension reads files you select and uses the same local evaluator as
+the CLI. It sends no evidence or telemetry over the network. The evaluator
+treats paths inside recorded evidence as text. New fixtures and reports open
+as unsaved documents. Review retained evidence before saving or sharing it.
