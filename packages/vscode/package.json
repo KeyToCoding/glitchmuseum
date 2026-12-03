@@ -2,6 +2,7 @@
   "name": "glitchmuseum-vscode",
   "type": "module",
   "displayName": "GlitchMuseum",
+  "icon": "icon.png",
   "description": "Validate GlitchSpec contracts and inspect offline regression results.",
   "version": "0.3.0",
   "publisher": "glitchmuseum",
@@ -30,13 +31,21 @@
         "title": "GlitchMuseum: Validate Contract"
       },
       {
+        "command": "glitchmuseum.importTrace",
+        "title": "GlitchMuseum: Import Local Trace"
+      },
+      {
+        "command": "glitchmuseum.explore",
+        "title": "GlitchMuseum: Explore Exhibit"
+      },
+      {
         "command": "glitchmuseum.verify",
         "title": "GlitchMuseum: Verify Recorded Evidence"
       }
     ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=browser --format=cjs --external:vscode --outfile=dist/extension.cjs",
+    "build": "esbuild src/extension.ts --bundle --platform=browser --format=cjs --external:vscode --outfile=dist/extension.cjs && node third-party-notices.mjs && node ../../scripts/copy-catalog.mjs vscode",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

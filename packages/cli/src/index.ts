@@ -2,8 +2,11 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
+  benchmarkCatalog,
   compareEvidence,
+  createRegistry,
   importOtlpTools,
+  importTrace,
   suggestEvidenceChecks,
   loadPortablePack,
   reportJson,
@@ -15,8 +18,8 @@ import {
   verifyPack,
 } from "glitchmuseum-core";
 import type { Bundle, Pack, Report } from "glitchmuseum-core";
-import { readLocalJson } from "./files.js";
-import { benchmarkCatalog } from "./benchmark.js";
+import { readLocalJson, readLocalTrace } from "./files.js";
+
 import { exchange } from "./bridge.js";
 
 const help = `GlitchMuseum • offline agent regression tests
@@ -29,11 +32,13 @@ Usage:
   glitchmuseum verify <exhibit-id|bundle.json> --observed <fixture.json> [--json]
   glitchmuseum compare <before.json> <after.json> [--contract bundle.json] [--json]
   glitchmuseum suggest <before.json> <after.json> [--json]
+  glitchmuseum import-trace <format> <trace.json|trace.jsonl> <exhibit-id>
   glitchmuseum import-otlp <trace.json> <exhibit-id> [--trace-id id]
   glitchmuseum pack list [--json]
   glitchmuseum pack verify <pack-id|portable-pack.json> [--fixture failing|corrected] [--json]
   glitchmuseum pack export <pack-id>
   glitchmuseum export <exhibit-id>
+  glitchmuseum registry --json
   glitchmuseum benchmark [--json]
   glitchmuseum bridge
   glitchmuseum --help | --version
@@ -133,6 +138,34 @@ async function main() {
   }
   if (values.version || !command) throw new Error("Invalid version command.");
 
+  if (command === "import-trace" && target && positionals.length === 4) {
+    if (
+      subcommand !== "claude-code" &&
+      subcommand !== "codex-exec" &&
+      subcommand !== "codex-session" &&
+      subcommand !== "gemini-cli"
+    )
+      throw new Error(
+        "Expected claude-code, codex-exec, codex-session or gemini-cli.",
+      );
+    if (values["trace-id"] !== undefined || values.contract !== undefined)
+      throw new Error("Unexpected import-trace option.");
+    const preview = importTrace(await readLocalTrace(target), subcommand);
+    output(
+      validateFixture({
+        schemaVersion: "1.0.0",
+        exhibitId: positionals[3],
+        mode: "observed",
+        initialState: {},
+        events: preview.events,
+        finalState: {},
+      }),
+    );
+    console.error(
+      `Retained ${preview.events.length} tool events. Review the fixture before sharing.`,
+    );
+    return 0;
+  }
   if (values["trace-id"] !== undefined && command !== "import-otlp")
     throw new Error("--trace-id requires import-otlp.");
   if (
@@ -210,6 +243,15 @@ async function main() {
   }
   if (command === "bridge" && positionals.length === 1) {
     output(await exchange());
+    return 0;
+  }
+  if (command === "registry" && positionals.length === 1) {
+    const { bundles, packs } = await readCatalog();
+    const registry = createRegistry(bundles, packs);
+    if (values.json) output(registry);
+    else
+      for (const { id, kind, title } of registry.entries)
+        console.log(id + "  " + kind + "  " + title);
     return 0;
   }
   if (command === "benchmark" && positionals.length === 1) {

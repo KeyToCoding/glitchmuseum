@@ -11,3 +11,8 @@ extension requires VS Code 1.100 or later and a trusted workspace.
 
 The commands use the same local evaluator as the CLI. Recorded file
 references are data for assertions and are never opened by the evaluator.
+
+- Run **GlitchMuseum: Import Local Trace** to turn a selected Claude Code,
+  Codex or Gemini CLI recording into an editable observed fixture. Review
+  the new document before saving.
+- Run **GlitchMuseum: Explore Exhibit** to inspect a built-in bundle offline.

@@ -2,14 +2,14 @@
 
 ## 0.1.0 MVP · 2026-12-02
 
-| Area | Completed work | Main files |
-| --- | --- | --- |
-| Foundation | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
-| Core | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports | `packages/core/`, `packages/spec/`, `scripts/schema.mjs` |
-| Catalog | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs | `exhibits/`, `packs/`, `scripts/validate.mjs` |
-| Museum | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/` |
-| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example | `packages/cli/`, `examples/` |
-| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/` |
+| Area        | Completed work                                                                                          | Main files                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Foundation  | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline                         | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
+| Core        | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports                 | `packages/core/`, `packages/spec/`, `scripts/schema.mjs`              |
+| Catalog     | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs    | `exhibits/`, `packs/`, `scripts/validate.mjs`                         |
+| Museum      | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/`                                           |
+| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example          | `packages/cli/`, `examples/`                                          |
+| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow              | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/`                 |
 
 Decisions include Node 24 as the supported baseline with Node 26 also supported, hash routing and relative assets for Pages, Apache-2.0 for software and schema files, and CC BY 4.0 for original exhibits and documentation. Fingerprints cover both paired fixtures and all present exhibit content except the fingerprint itself. The web build self-hosts fonts and bundles the same validator and evaluator as the CLI.
 
@@ -102,3 +102,12 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Added a searchable developer portal, catalog registry, in-memory run history with export and clearing, and a synthetic Chaos Lab built on the existing evaluator. The automated checks cover all five fault scenarios and verify their fingerprints and paired outcomes.
 - The official MCP SDK client exercised the local stdio server. A Python wheel installed into a clean target directory passed the shared evaluator integration test. The VS Code VSIX installed into an isolated extensions directory. The editor commands still need an extension host run.
 - Local production build and validation of 9 exhibit pairs and 4 packs passed. All 28 Chromium desktop and mobile cases and 44 Vitest cases passed. The local benchmark detected regression and correction in all 9 paired cases. These results describe the fixtures and this machine.
+
+## Next Generation workflows and verification · 2026-12-03
+
+- Studio now supports editable local project files, undo and redo, timeline search and OTLP JSON review. Agent Diff filters event types and checks elapsed timing when both fixtures record timestamps. Locally assigned event numbers stay unpaired.
+- Validated a versioned registry manifest with nine exhibit bundles and four packs. The production build emits the manifest, nine static case pages with self-canonical links and a sitemap. Benchmark Lab runs the same nine checks as the CLI and reports 9/9 regression and correction pairs.
+- Expanded the synthetic Chaos Lab to 12 scenarios and checked their fixture verdicts and fingerprints. Re-ran the separate FastMCP example over real local stdio. Its recorded error was detected and the corrected handoff passed.
+- A clean consumer exercised the composite Action driver with exit codes 0, 1 and 2, valid JUnit files for both evaluated outcomes, and a count-only job summary. The npm audit registry reported zero production advisories in the checked lockfile.
+- Lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 Chromium tests on desktop and mobile passed. The local axe sweep found no violations in the selected rules, horizontal overflow or JavaScript exceptions across 20 page/viewport combinations.
+- The VS Code extension host registered all four commands. Its validation command produced zero diagnostics for a valid bundle and one for invalid evidence. Package icons and bundled dependency licenses are included in the VSIX build. Full dialog-based verification and import tests remain open.

@@ -16,15 +16,25 @@ const comparedFields = [
 type ComparedField = (typeof comparedFields)[number];
 
 export type EventDifference = {
-  status: "added" | "removed" | "matched";
+  status:
+    "added" | "removed" | "matched" | "unpaired-before" | "unpaired-after";
   before?: Event;
   after?: Event;
   changedFields: ComparedField[];
   orderChanged: boolean;
+  elapsedDeltaMs?: number;
 };
 
 function key(event: Event) {
   return `${event.type}/${event.id}`;
+}
+
+function positionalId(event: Event) {
+  return (
+    (/^event-[0-9]+$/.test(event.id) &&
+      ["runner", "runtime"].includes(event.actor)) ||
+    (/^span-[0-9]+$/.test(event.id) && event.actor === "telemetry")
+  );
 }
 
 function equal(left: unknown, right: unknown) {
@@ -40,6 +50,21 @@ function sharedPositions(events: Event[], shared: Set<string>) {
   );
 }
 
+function elapsedMilliseconds(events: readonly Event[]) {
+  const started = events[0]?.timestamp;
+  if (!started) return new Map<string, number>();
+  const firstMs = Date.parse(started);
+  return new Map(
+    events.flatMap((event) => {
+      if (!event.timestamp) return [];
+      const elapsed = Date.parse(event.timestamp) - firstMs;
+      return Number.isFinite(elapsed) && elapsed >= 0
+        ? [[key(event), elapsed]]
+        : [];
+    }),
+  );
+}
+
 /** Compare validated recordings for the same contract without inferring identity. */
 export function compareFixtures(beforeInput: unknown, afterInput: unknown) {
   const before = validateFixture(beforeInput);
@@ -47,14 +72,26 @@ export function compareFixtures(beforeInput: unknown, afterInput: unknown) {
   if (before.exhibitId !== after.exhibitId)
     throw new Error("Choose two fixtures for the same exhibit ID.");
 
-  const originals = new Map(before.events.map((event) => [key(event), event]));
-  const revised = new Map(after.events.map((event) => [key(event), event]));
+  const originals = new Map(
+    before.events
+      .filter((event) => !positionalId(event))
+      .map((event) => [key(event), event]),
+  );
+  const revised = new Map(
+    after.events
+      .filter((event) => !positionalId(event))
+      .map((event) => [key(event), event]),
+  );
   const shared = new Set([...originals.keys()].filter((id) => revised.has(id)));
   const beforePositions = sharedPositions(before.events, shared);
   const afterPositions = sharedPositions(after.events, shared);
+  const beforeElapsed = elapsedMilliseconds(before.events);
+  const afterElapsed = elapsedMilliseconds(after.events);
   const events: EventDifference[] = after.events.map((event) => {
     const id = key(event);
-    const original = originals.get(id);
+    const original = positionalId(event) ? undefined : originals.get(id);
+    const originalTime = beforeElapsed.get(id);
+    const revisedTime = afterElapsed.get(id);
     return original
       ? {
           status: "matched",
@@ -64,18 +101,22 @@ export function compareFixtures(beforeInput: unknown, afterInput: unknown) {
             (field) => !equal(original[field], event[field]),
           ),
           orderChanged: beforePositions.get(id) !== afterPositions.get(id),
+          ...(originalTime !== undefined &&
+            revisedTime !== undefined && {
+              elapsedDeltaMs: revisedTime - originalTime,
+            }),
         }
       : {
-          status: "added",
+          status: positionalId(event) ? "unpaired-after" : "added",
           after: event,
           changedFields: [],
           orderChanged: false,
         };
   });
   for (const event of before.events) {
-    if (!revised.has(key(event)))
+    if (positionalId(event) || !revised.has(key(event)))
       events.push({
-        status: "removed",
+        status: positionalId(event) ? "unpaired-before" : "removed",
         before: event,
         changedFields: [],
         orderChanged: false,

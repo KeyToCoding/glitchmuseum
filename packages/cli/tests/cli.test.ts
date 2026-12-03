@@ -35,6 +35,29 @@ describe("CLI entry point", () => {
     expect(cli("--version").stdout.trim()).toBe("0.2.0");
   });
 
+  it("imports a local Gemini journal into an observed fixture", () => {
+    writeFileSync(
+      join(root, "gemini.jsonl"),
+      [
+        JSON.stringify({ sessionId: "private-session" }),
+        JSON.stringify({
+          type: "gemini",
+          id: "private-message",
+          toolCalls: [
+            { id: "private-tool", name: "private-name", status: "success" },
+          ],
+        }),
+      ].join("\n"),
+    );
+    const result = cli("import-trace", "gemini-cli", "gemini.jsonl", "GM-001");
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toContain("private-");
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      mode: "observed",
+      exhibitId: "GM-001",
+      events: [{ type: "tool_called" }, { type: "tool_result" }],
+    });
+  });
   it("explains where a missing observed file is resolved", () => {
     const result = cli(
       "verify",

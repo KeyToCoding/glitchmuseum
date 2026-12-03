@@ -1,5 +1,5 @@
-import { runAssertions } from "glitchmuseum-core";
-import type { Bundle } from "glitchmuseum-core";
+import { runAssertions } from "./evaluate.js";
+import type { Bundle } from "./schema.js";
 
 export function benchmarkCatalog(bundles: readonly Bundle[], samples = 7) {
   function measure(bundle: Bundle, mode: "failing" | "corrected") {

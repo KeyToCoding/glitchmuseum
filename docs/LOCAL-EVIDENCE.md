@@ -43,3 +43,21 @@ The benchmark reruns repository fixtures with the deterministic evaluator
 and checks that the original evidence fails and the correction passes.
 Timings describe the local machine and fixture set. They do not measure
 an agent or rank AI models.
+
+## Studio projects
+
+Open or download a Studio project to continue editing a draft later.
+The project includes editable text, rules and reviewed timeline events.
+It omits raw imports and edit history. Store it privately. Use Undo and Redo
+to revisit recent edits in the current tab.
+
+## Catalog and CI
+
+Run `npm run cli -- registry --json` to obtain the validated registry
+manifest. A production web build also emits `registry.json` and, with
+`VITE_SITE_URL` configured, adds one crawlable case summary per exhibit to
+the sitemap. Each case summary links to the existing interactive route.
+
+Run `npm run cli -- benchmark --json` or open Benchmark Lab in the
+developer portal. For CI integration and the JUnit output, see the
+[GitHub Action guide](GITHUB-ACTION.md).

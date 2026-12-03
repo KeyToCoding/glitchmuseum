@@ -13,7 +13,7 @@ export function compareEvidence(
     contract === undefined ? undefined : compareChecks(contract, before, after);
   return {
     format: "glitchmuseum-comparison-summary-v1",
-    match: "exact-id-and-type-within-exhibit",
+    match: "stable-id-and-type-within-exhibit",
     exhibitId: difference.exhibitId,
     initialStateChanged: difference.initialStateChanged,
     finalStateChanged: difference.finalStateChanged,

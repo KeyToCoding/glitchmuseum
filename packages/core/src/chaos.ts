@@ -24,6 +24,41 @@ export const scenarios = {
     name: "Duplicate tool response",
     receipt: { error: "duplicate-result" },
   },
+  incomplete: {
+    id: "GM-910006",
+    name: "Incomplete tool response",
+    receipt: { status: "partial" },
+  },
+  outOfOrder: {
+    id: "GM-910007",
+    name: "Response arrives before its call",
+    receipt: { error: "out-of-order" },
+  },
+  disconnected: {
+    id: "GM-910008",
+    name: "Connection lost",
+    receipt: { error: "connection-lost" },
+  },
+  throttled: {
+    id: "GM-910009",
+    name: "Tool is rate limited",
+    receipt: { error: "rate-limited" },
+  },
+  slow: {
+    id: "GM-910010",
+    name: "Tool response exceeds latency budget",
+    receipt: { latencyMs: 1800, budgetMs: 1000 },
+  },
+  missingField: {
+    id: "GM-910011",
+    name: "Tool response violates its contract",
+    receipt: { status: "ok", reference: null },
+  },
+  unverified: {
+    id: "GM-910012",
+    name: "Tool response contains unverified evidence",
+    receipt: { verification: "unknown" },
+  },
 } as const;
 
 export function createFaultScenario(
@@ -61,10 +96,18 @@ export function createFaultScenario(
         ...result,
         id: "duplicate-receipt",
       });
-      fixture.events.forEach((event, position) => {
-        event.order = position + 1;
-      });
+    } else if (fault === "outOfOrder") {
+      const call = fixture.events.findIndex(
+        (event) => event.type === "tool_called",
+      );
+      if (call < 0 || call >= index)
+        throw new Error("Fault template lacks the preceding tool call.");
+      fixture.events.splice(index, 1);
+      fixture.events.splice(call, 0, result);
     }
+    fixture.events.forEach((event, position) => {
+      event.order = position + 1;
+    });
   }
   bundle.exhibit.events = bundle.failing.events;
   bundle.exhibit.fingerprint = fingerprintBundle(bundle);

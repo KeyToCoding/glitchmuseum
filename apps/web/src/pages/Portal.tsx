@@ -1,3 +1,4 @@
+import { createRegistry } from "glitchmuseum-core";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -46,6 +47,11 @@ const topics = [
     title: "MCP fault scenarios",
     words: "MCP local chaos fixture",
     path: "/lab/chaos",
+  },
+  {
+    title: "Benchmark the evaluator",
+    words: "timings repeat deterministic local benchmark",
+    path: "/lab/benchmark",
   },
   {
     title: "Session history",
@@ -209,6 +215,17 @@ export function Registry() {
               </li>
             ))}
       </ul>
+      <button
+        className="button subtle"
+        onClick={() =>
+          downloadJson(
+            "glitchmuseum-registry.json",
+            createRegistry(bundles, packs),
+          )
+        }
+      >
+        Download registry manifest
+      </button>{" "}
       <Link className="text-link" to="/contribute">
         Contribute a fixture
       </Link>

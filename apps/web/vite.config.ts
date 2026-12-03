@@ -87,20 +87,11 @@ export default defineConfig({
         }
         return tags;
       },
-      generateBundle() {
-        if (site) {
-          const location = site.href.replaceAll("&", "&amp;");
-          this.emitFile({
-            type: "asset",
-            fileName: "sitemap.xml",
-            source: [
-              '<?xml version="1.0" encoding="UTF-8"?>',
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-              `  <url><loc>${location}</loc></url>`,
-              "</urlset>",
-              "",
-            ].join("\n"),
-          });
+      async generateBundle() {
+        const { buildCatalogAssets } =
+          await import("../../scripts/catalog-assets.mjs");
+        for (const asset of await buildCatalogAssets(site)) {
+          this.emitFile({ type: "asset", ...asset });
         }
         const licenses = Object.entries(notices).map(([name, file]) => {
           const license = require.resolve

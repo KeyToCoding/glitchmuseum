@@ -120,7 +120,7 @@ serveStdio(() => {
     "suggest_checks",
     {
       description:
-        "Propose reviewable receipt requirements based on two supplied fixtures.",
+        "Propose reviewable regression rules from two supplied fixtures.",
       inputSchema: pairInput,
       annotations,
     },

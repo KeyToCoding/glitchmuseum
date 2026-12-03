@@ -8,3 +8,5 @@ export * from "./compare.js";
 export * from "./evidence.js";
 export * from "./otlp.js";
 export * from "./chaos.js";
+export * from "./benchmark.js";
+export * from "./registry.js";

@@ -22,6 +22,7 @@ import "./styles.css";
 const Builder = lazy(() => import("./pages/Builder"));
 const Demo = lazy(() => import("./pages/Demo"));
 const Compare = lazy(() => import("./pages/Compare"));
+const Benchmark = lazy(() => import("./pages/Benchmark"));
 const Chaos = lazy(() => import("./pages/Chaos"));
 const Portal = lazy(() =>
   import("./pages/Portal").then(({ Portal }) => ({ default: Portal })),
@@ -132,6 +133,14 @@ function App() {
             element={
               <Suspense fallback={<p role="status">Loading scenarios…</p>}>
                 <Chaos />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/lab/benchmark"
+            element={
+              <Suspense fallback={<p role="status">Loading benchmark…</p>}>
+                <Benchmark />
               </Suspense>
             }
           />

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import {
   compareEvidence,
   compareFixtures,
+  eventTypes,
+  suggestEvidenceChecks,
   validateBundle,
   validateFixture,
 } from "glitchmuseum-core";
@@ -26,6 +28,8 @@ function isDifference(event: EventDifference) {
 function statusLabel(event: EventDifference) {
   if (event.status === "added") return "Added";
   if (event.status === "removed") return "Removed";
+  if (event.status === "unpaired-before") return "Unpaired · before";
+  if (event.status === "unpaired-after") return "Unpaired · after";
   if (event.changedFields.length > 0) return "Changed";
   return event.orderChanged ? "Reordered" : "Unchanged";
 }
@@ -67,6 +71,7 @@ export default function Compare() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [eventType, setEventType] = useState("");
   const [index, setIndex] = useState(0);
 
   const sameExhibit = before?.exhibitId === after?.exhibitId;
@@ -87,7 +92,14 @@ export default function Compare() {
     [before, after, comparison, contract, contractMatches],
   );
   const changes = comparison?.events.filter(isDifference) ?? [];
-  const visible = showAll ? (comparison?.events ?? []) : changes;
+  const visible = (showAll ? (comparison?.events ?? []) : changes).filter(
+    (item) => !eventType || (item.after ?? item.before)?.type === eventType,
+  );
+  const suggestions = useMemo(
+    () =>
+      before && after && comparison ? suggestEvidenceChecks(before, after) : [],
+    [before, after, comparison],
+  );
   const selected = visible[index];
 
   async function load(file: File, side: Side) {
@@ -126,6 +138,7 @@ export default function Compare() {
     setAfter(demo.corrected);
     setError("");
     setShowAll(false);
+    setEventType("");
     setIndex(0);
   }
 
@@ -153,8 +166,8 @@ export default function Compare() {
       <h1>Agent Diff</h1>
       <p className="page-intro">
         Compare two GlitchSpec fixtures for the same exhibit. Events match by
-        exact ID and type. Unmatched events stay separate. Files and results
-        stay in this tab.
+        stable ID and type. Events numbered by local importers stay unpaired.
+        Files and results stay in this tab.
       </p>
       <div className="builder diff-inputs">
         <h2>Choose two fixtures</h2>
@@ -279,6 +292,21 @@ export default function Compare() {
               />{" "}
               Show unchanged events
             </label>
+            <label>
+              Event type
+              <select
+                value={eventType}
+                onChange={(event) => {
+                  setEventType(event.currentTarget.value);
+                  setIndex(0);
+                }}
+              >
+                <option value="">All event types</option>
+                {eventTypes.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            </label>
             {selected && (
               <div className="actions">
                 <button
@@ -303,6 +331,28 @@ export default function Compare() {
               </div>
             )}
           </div>
+          {!visible.length && <p>No events match the current filters.</p>}
+          {suggestions.length > 0 && (
+            <details>
+              <summary>Rules suggested from paired evidence</summary>
+              <ul>
+                {suggestions.map(({ assertion, reason }) => (
+                  <li key={assertion.id}>{reason}</li>
+                ))}
+              </ul>
+              <button
+                className="button subtle"
+                onClick={() =>
+                  downloadJson(
+                    "glitchmuseum-suggested-checks.json",
+                    suggestions,
+                  )
+                }
+              >
+                Download suggested rules
+              </button>
+            </details>
+          )}
           {selected && (
             <>
               <p className="diff-status" aria-live="polite">
@@ -313,6 +363,12 @@ export default function Compare() {
                   selected.changedFields.length > 0 &&
                   " · order changed"}
               </p>
+              {selected.elapsedDeltaMs !== undefined && (
+                <p>
+                  Elapsed time from first event · {selected.elapsedDeltaMs} ms
+                  change
+                </p>
+              )}
               <div className="diff-pair">
                 <EventDetail label="Before" event={selected.before} />
                 <EventDetail label="After" event={selected.after} />

@@ -88,3 +88,33 @@ describe("compareFixtures", () => {
     ).toThrow(/unique IDs/);
   });
 });
+
+it("reports relative time for stable matches and leaves generated positions unpaired", () => {
+  const bundle = fixture("corrected");
+  const events = bundle.events.map((event, index) => ({
+    ...event,
+    timestamp: new Date(5000 + index * 100).toISOString(),
+  }));
+  const shifted = events.map((event, index) => ({
+    ...event,
+    timestamp: new Date(25000 + index * 300).toISOString(),
+  }));
+  const timed = compareFixtures(
+    { ...bundle, events },
+    { ...bundle, events: shifted },
+  );
+  expect(timed.events[1]?.elapsedDeltaMs).toBe(200);
+  const local = {
+    ...bundle,
+    events: events.map((event, index) => ({
+      ...event,
+      actor: "runtime",
+      id: "event-" + (index + 1),
+    })),
+  };
+  const positional = compareFixtures(local, local);
+  expect(positional.events).toHaveLength(local.events.length * 2);
+  expect(
+    positional.events.every(({ status }) => status.startsWith("unpaired")),
+  ).toBe(true);
+});

@@ -1,29 +1,55 @@
 import * as vscode from "vscode";
 import {
+  importTrace,
   maxJsonBytes,
+  maxPackBytes,
   parseJson,
   runAssertions,
   validateBundle,
+  validateFixture,
 } from "glitchmuseum-core";
 
-async function chooseJson(title: string, preferred?: vscode.Uri) {
+import type { TraceFormat } from "glitchmuseum-core";
+
+async function boundedText(uri: vscode.Uri, limit = maxJsonBytes) {
+  const stat = await vscode.workspace.fs.stat(uri);
+  if (stat.type !== vscode.FileType.File || stat.size > limit)
+    throw new Error("Choose a regular file within the size limit.");
+  const bytes = await vscode.workspace.fs.readFile(uri);
+  if (bytes.length > limit) throw new Error("File exceeds the size limit.");
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+async function selectLocal(
+  title: string,
+  preferred?: vscode.Uri,
+  extensions = ["json"],
+) {
   const selection =
     preferred ??
     (
       await vscode.window.showOpenDialog({
         title,
         canSelectMany: false,
-        filters: { JSON: ["json"] },
+        filters: { Evidence: extensions },
       })
     )?.[0];
-  if (!selection) return;
-  const stat = await vscode.workspace.fs.stat(selection);
-  if (stat.type !== vscode.FileType.File || stat.size > maxJsonBytes)
-    throw new Error("Choose a regular JSON file up to 1 MiB.");
-  const bytes = await vscode.workspace.fs.readFile(selection);
-  if (bytes.length > maxJsonBytes)
-    throw new Error("JSON exceeds the file size limit.");
-  return parseJson(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  if (selection && selection.scheme !== "file")
+    throw new Error("Select a local file.");
+  return selection;
+}
+
+async function chooseJson(title: string, preferred?: vscode.Uri) {
+  const selection = await selectLocal(title, preferred);
+  if (selection) return parseJson(await boundedText(selection));
+}
+
+async function showJson(value: unknown) {
+  const document = await vscode.workspace.openTextDocument({
+    language: "json",
+    content: JSON.stringify(value, null, 2),
+  });
+  await vscode.window.showTextDocument(document);
 }
 
 export function activate(context: vscode.ExtensionContext) {
@@ -50,15 +76,103 @@ export function activate(context: vscode.ExtensionContext) {
     output,
     diagnostics,
     vscode.commands.registerCommand(
+      "glitchmuseum.importTrace",
+      handle(async () => {
+        const formats: TraceFormat[] = [
+          "claude-code",
+          "codex-exec",
+          "codex-session",
+          "gemini-cli",
+        ];
+        const format = await vscode.window.showQuickPick(
+          formats.map((format) => ({ label: format, format })),
+          {
+            title: "Trace format",
+          },
+        );
+        if (!format) return;
+        const id = await vscode.window.showInputBox({
+          title: "Exhibit ID",
+          validateInput: (value) =>
+            /^GM-[0-9]{3,8}$/.test(value)
+              ? undefined
+              : "Use an exhibit ID such as GM-001.",
+        });
+        if (!id) return;
+        const trace = await selectLocal("Choose a local trace", undefined, [
+          "json",
+          "jsonl",
+          "ndjson",
+        ]);
+        if (!trace) return;
+        const { events } = importTrace(await boundedText(trace), format.format);
+        await showJson(
+          validateFixture({
+            schemaVersion: "1.0.0",
+            exhibitId: id,
+            mode: "observed",
+            initialState: {},
+            events,
+            finalState: {},
+          }),
+        );
+        void vscode.window.showInformationMessage(
+          "Review retained evidence before saving or sharing it.",
+        );
+      }),
+    ),
+    vscode.commands.registerCommand(
+      "glitchmuseum.explore",
+      handle(async () => {
+        const uri = vscode.Uri.joinPath(
+          context.extensionUri,
+          "dist",
+          "catalog.json",
+        );
+        const catalog = parseJson(
+          await boundedText(uri, maxPackBytes),
+          maxPackBytes,
+        ) as { bundles: unknown[] };
+        const items = catalog.bundles.map((item) => {
+          const bundle = validateBundle(item);
+          return {
+            label: bundle.exhibit.id + " · " + bundle.exhibit.title,
+            description: bundle.exhibit.sourceType,
+            bundle,
+          };
+        });
+        const item = await vscode.window.showQuickPick(items, {
+          title: "Built-in exhibits",
+        });
+        if (item) await showJson(item.bundle);
+      }),
+    ),
+    vscode.commands.registerCommand(
       "glitchmuseum.validate",
       handle(async () => {
         const current = vscode.window.activeTextEditor?.document;
-        const bundle = await chooseJson(
+        const selection = await selectLocal(
           "Choose a GlitchSpec contract",
           current?.languageId === "json" ? current.uri : undefined,
         );
-        if (bundle === undefined) return;
-        const { exhibit } = validateBundle(bundle);
+        if (!selection) return;
+        let exhibit;
+        try {
+          ({ exhibit } = validateBundle(
+            parseJson(await boundedText(selection)),
+          ));
+        } catch (error) {
+          if (current?.uri.toString() === selection.toString()) {
+            diagnostics.set(selection, [
+              new vscode.Diagnostic(
+                current.lineAt(0).range,
+                "This file is not a valid GlitchSpec contract bundle.",
+                vscode.DiagnosticSeverity.Error,
+              ),
+            ]);
+          }
+          throw error;
+        }
         void vscode.window.showInformationMessage(
           "Valid GlitchMuseum contract " + exhibit.id,
         );
