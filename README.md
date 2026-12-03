@@ -91,6 +91,8 @@ Glitch Packs group reusable contracts and fixtures for Completion Integrity, Too
 
 Start with the [contribution guide](CONTRIBUTING.md) or the [step-by-step exhibit guide](docs/ADD-AN-EXHIBIT.md). Review the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md) before sharing traces.
 
+Browse [unassigned good first issues](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) for a scoped first contribution or [help wanted issues](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+no%3Aassignee) for examples and compatibility work. Check the issue for existing pull requests and ask if the scope is unclear.
+
 ## Scope and licenses
 
 The first eight exhibits are synthetic. Verdicts apply to supplied evidence, and a passing corrected fixture demonstrates satisfaction of the declared assertions. The evaluator has no model inference, shell execution, or agent sandbox. It needs no account or API key. Trace authors must remove sensitive data and verify permission before publication.

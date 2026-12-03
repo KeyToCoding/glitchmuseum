@@ -74,3 +74,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Published Core, Spec and CLI 0.2.0. Checked the public registry versions and SHA-512 integrity against the inspected GitHub release archives.
 - Installed from the public registry in an independent project. The CLI quick start returned 0 for the corrected fixture and 1 for the failing fixture. The package imports, observed evidence outcomes and invalid-input exit code passed on Node 24.23.0 and 26.13.1. A clean lockfile install passed.
 - Updated the public README, Toolkit and integration guides with the pinned npm commands. The GitHub release archives remain available.
+
+## Organic discovery · 2026-12-03
+
+- Verified the repository description and all 20 public topics. The unassigned good first issue queue contains #2, #5 and #17. Pinned #17 and marked #10 and #14 as help wanted.
+- Added canonical metadata, the homepage sitemap, and contributor links. The sitemap lists the canonical homepage because exhibits use fragment routes on that document.
+- Verified the production candidate with lint, type checks, 32 unit tests, 20 Playwright desktop and mobile tests, and validation of 9 paired exhibits and 4 packs.

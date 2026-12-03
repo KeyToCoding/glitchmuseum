@@ -7,6 +7,20 @@ import { defineConfig } from "vite";
 import type { HtmlTagDescriptor } from "vite";
 
 const require = createRequire(import.meta.url);
+const configuredSite = process.env.VITE_SITE_URL;
+const site = configuredSite ? new URL(configuredSite) : undefined;
+if (site) {
+  if (
+    site.protocol !== "https:" ||
+    site.username ||
+    site.password ||
+    site.search ||
+    site.hash
+  )
+    throw new Error("VITE_SITE_URL must be an HTTPS site root.");
+  if (!site.pathname.endsWith("/")) site.pathname += "/";
+}
+
 const notices = {
   "@fontsource-variable/inter": "LICENSE",
   "@fontsource-variable/space-grotesk": "LICENSE",
@@ -42,19 +56,10 @@ export default defineConfig({
             injectTo: "head-prepend",
           },
         ];
-        if (process.env.VITE_SITE_URL) {
-          const site = new URL(process.env.VITE_SITE_URL);
-          if (
-            site.protocol !== "https:" ||
-            site.username ||
-            site.password ||
-            site.search ||
-            site.hash
-          )
-            throw new Error("VITE_SITE_URL must be an HTTPS site root.");
-          if (!site.pathname.endsWith("/")) site.pathname += "/";
+        if (site) {
           const card = new URL("social-preview.png", site).href;
           tags.push(
+            { tag: "link", attrs: { rel: "canonical", href: site.href } },
             { tag: "meta", attrs: { property: "og:url", content: site.href } },
             { tag: "meta", attrs: { property: "og:image", content: card } },
             {
@@ -70,11 +75,33 @@ export default defineConfig({
               attrs: { name: "twitter:card", content: "summary_large_image" },
             },
             { tag: "meta", attrs: { name: "twitter:image", content: card } },
+            {
+              tag: "meta",
+              attrs: {
+                name: "twitter:image:alt",
+                content:
+                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+              },
+            },
           );
         }
         return tags;
       },
       generateBundle() {
+        if (site) {
+          const location = site.href.replaceAll("&", "&amp;");
+          this.emitFile({
+            type: "asset",
+            fileName: "sitemap.xml",
+            source: [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+              `  <url><loc>${location}</loc></url>`,
+              "</urlset>",
+              "",
+            ].join("\n"),
+          });
+        }
         const licenses = Object.entries(notices).map(([name, file]) => {
           const license = require.resolve
             .paths(name)

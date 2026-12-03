@@ -12,4 +12,4 @@ Remove credentials, personal information, internal paths, and customer data befo
 
 First contributions can strengthen an assertion against missing evidence, improve keyboard navigation, or add an example showing how an evaluation tool can emit an observed fixture. Propose the intended behavior and its evidence first.
 
-Choose a [good first issue](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for a concrete task with acceptance criteria.
+Choose an [unassigned good first issue](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) for a concrete task with acceptance criteria. The [help wanted queue](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+no%3Aassignee) includes cross-tool examples and compatibility work. Check the issue for a linked pull request before starting.
