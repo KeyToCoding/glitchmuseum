@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   categories,
   eventTypes,
@@ -37,11 +37,38 @@ function Timeline({
   events: Event[];
   change: (events: Event[]) => void;
 }) {
+  const upRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const downRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const pendingFocus = useRef<{ index: number; action: "up" | "down" } | null>(
+    null,
+  );
   function edit(index: number, patch: Partial<Event>) {
     change(
       events.map((event, i) => (i === index ? { ...event, ...patch } : event)),
     );
   }
+  function move(from: number, to: number, action: "up" | "down") {
+    if (to < 0 || to >= events.length) return;
+    pendingFocus.current = { index: to, action };
+    const next = [...events];
+    next.splice(to, 0, ...next.splice(from, 1));
+    change(next);
+  }
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    const preferred =
+      target.action === "down"
+        ? downRefs.current[target.index]
+        : upRefs.current[target.index];
+    const fallback =
+      target.action === "down"
+        ? upRefs.current[target.index]
+        : downRefs.current[target.index];
+    const focusTarget = preferred && !preferred.disabled ? preferred : fallback;
+    focusTarget?.focus();
+  }, [events]);
   return (
     <fieldset>
       <legend>{side === "failing" ? "Failing" : "Corrected"} timeline</legend>
@@ -111,14 +138,26 @@ function Timeline({
           <button
             type="button"
             className="button subtle"
+            aria-label={"Move event " + (i + 1) + " up"}
             disabled={i === 0}
-            onClick={() => {
-              const next = [...events];
-              next.splice(i - 1, 0, ...next.splice(i, 1));
-              change(next);
+            ref={(node) => {
+              upRefs.current[i] = node;
             }}
+            onClick={() => move(i, i - 1, "up")}
           >
             Move up
+          </button>
+          <button
+            type="button"
+            className="button subtle"
+            aria-label={"Move event " + (i + 1) + " down"}
+            disabled={i === events.length - 1}
+            ref={(node) => {
+              downRefs.current[i] = node;
+            }}
+            onClick={() => move(i, i + 1, "down")}
+          >
+            Move down
           </button>
           <button
             type="button"

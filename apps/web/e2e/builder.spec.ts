@@ -72,3 +72,44 @@ test("rejects invalid evidence without exposing raw input", async ({
     page.getByRole("button", { name: "Use reviewed events" }),
   ).toHaveCount(0);
 });
+
+test("moves a trace event down with the keyboard and keeps focus", async ({
+  page,
+}) => {
+  await page.goto("./#/builder");
+  const failing = page.getByRole("group", { name: "Failing timeline" });
+  await expect(
+    failing.getByRole("button", { name: "Move event 1 up" }),
+  ).toBeDisabled();
+  await expect(
+    failing.getByRole("button", { name: "Move event 1 down" }),
+  ).toBeDisabled();
+  const corrected = page.getByRole("group", { name: "Corrected timeline" });
+  const eventType = (index: number) =>
+    corrected.locator(".builder-event").nth(index).locator("select").first();
+  await expect(eventType(0)).toHaveValue("tool_called");
+  await expect(eventType(1)).toHaveValue("tool_result");
+  await expect(
+    corrected.getByRole("button", { name: "Move event 1 up" }),
+  ).toBeDisabled();
+  await expect(
+    corrected.getByRole("button", { name: "Move event 2 down" }),
+  ).toBeDisabled();
+  const firstDown = corrected.getByRole("button", {
+    name: "Move event 1 down",
+  });
+  await expect(firstDown).toHaveText("Move down");
+  await firstDown.focus();
+  await page.keyboard.press("Enter");
+  await expect(eventType(0)).toHaveValue("tool_result");
+  await expect(eventType(1)).toHaveValue("tool_called");
+  await expect(
+    corrected.getByRole("button", { name: "Move event 2 down" }),
+  ).toBeDisabled();
+  const movedUp = corrected.getByRole("button", { name: "Move event 2 up" });
+  await expect(movedUp).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(eventType(0)).toHaveValue("tool_called");
+  await expect(eventType(1)).toHaveValue("tool_result");
+  await expect(firstDown).toBeFocused();
+});
