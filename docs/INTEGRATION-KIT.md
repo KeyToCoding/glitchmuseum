@@ -1,9 +1,10 @@
 # Integration kit
 
-Start with Node.js 24 or 26 and an empty directory. This installer uses the public v0.1.0 release archives. Both checks run locally.
+Start with Node.js 24 or 26 and an empty directory. This installer uses the public v0.2.0 release archives. Both checks run locally.
 
 ```sh
-npm install --no-save https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-core-0.1.0.tgz https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-0.1.0.tgz
+npm init -y
+npm install --no-save https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-core-0.2.0.tgz https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-0.2.0.tgz
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
 npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```

@@ -62,3 +62,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Added local contract and observed fixture evaluation in the Lab, a minimal Markdown share report and an Action generator gated on a verified release commit. The Integration Kit pairs TypeScript and Python evidence emitters with the same portable contract.
 
 - The local Lab and generator checks passed in desktop and mobile Chromium. PR #7 passed CI on all three platforms and was merged with its original attribution.
+
+- Published [v0.2.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0) at 8b2d727. The hosted release matrix passed on Linux, Windows and macOS. Installed the three release assets in a clean consumer and verified the API, schema, CLI and TypeScript/Python evidence outcomes. Published ten additional contributor issues.
+
+- Hosted release CI ran 32 Vitest tests and 20 Chromium tests. A follow-up audit of the published site ran the new Lab and generator tests on desktop and mobile, and checked 34 page/device combinations with no findings in the selected axe rules, console and layout checks. The exact two-archive quick start produced 3/3 PASS checks and the expected 0/3 FAIL result in a fresh directory.
+
+- Checked the public YAML generator pins the v0.2.0 commit, copies valid YAML, and downloads it. The generated workflow passed actionlint. The repository social card is active.

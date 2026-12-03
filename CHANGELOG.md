@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-03)
 
 - Added the local visual builder, trace privacy review and editable rule suggestions.
 - Added a composite Action and a working FastMCP evidence example.

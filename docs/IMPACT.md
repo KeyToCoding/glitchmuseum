@@ -20,3 +20,5 @@ Record each verified integration with the consumer repository, exact commit or r
 | 2026-12-03 | [Up For Grabs #6543](https://github.com/up-for-grabs/up-for-grabs.net/pull/6543) | Pending listing request |
 
 The FastMCP example and the TypeScript and Python consumers are maintainer-run checks. Downstream workflows, independent adoption and registry downloads remain unverified.
+
+| 2026-12-03 | [v0.2.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0) · [CI matrix](https://github.com/fulminegit/glitchmuseum/actions/runs/47054452233) · [Pages checks](https://github.com/fulminegit/glitchmuseum/actions/runs/47054758236) | Public release and maintainer verification |

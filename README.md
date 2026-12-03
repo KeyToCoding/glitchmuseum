@@ -10,17 +10,18 @@ GlitchMuseum is an open-source museum and reliability toolkit that turns AI agen
 
 ## Quick start
 
-[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.1.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0)
+[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.2.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0)
 
-For the CLI and API, download the three `.tgz` files from the release into an empty directory. With Node.js 24 or 26 installed, run:
+Install the CLI in an empty directory with Node.js 24 or 26. The verified GitHub archives also work before registry publication.
 
 ```sh
 npm init -y
-npm install --save-exact ./glitchmuseum-core-0.1.0.tgz ./glitchmuseum-spec-0.1.0.tgz ./glitchmuseum-0.1.0.tgz
+npm install --no-save https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-core-0.2.0.tgz https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-0.2.0.tgz
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
+npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```
 
-Change `corrected` to `failing` to see the CLI return exit code 1.
+The first run passes all three rules. The second reports missing test evidence and exits 1. See the [integration kit](docs/INTEGRATION-KIT.md) to check evidence emitted by your own project.
 
 ### Run the website locally
 
