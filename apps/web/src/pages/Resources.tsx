@@ -169,6 +169,9 @@ export function Contribute() {
         Add a clear failure pattern with evidence and a check the community can
         run.
       </p>
+      <Link className="button" to="/builder">
+        Create an exhibit in the visual builder
+      </Link>
       <ol className="contribute-steps">
         <li>
           Pick a category and describe a behavior that an observable assertion

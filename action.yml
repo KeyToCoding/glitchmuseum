@@ -1,0 +1,26 @@
+name: GlitchMuseum regression check
+description: Evaluate a local observed fixture against a portable GlitchSpec contract.
+inputs:
+  bundle:
+    description: Path to the pinned JSON bundle inside the checked-out repository.
+    required: true
+  observed:
+    description: Path to the observed JSON fixture produced by your test.
+    required: true
+outputs:
+  report:
+    description: Absolute path to the evaluator JSON report on the runner.
+    value: ${{ steps.verify.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: "24"
+        package-manager-cache: false
+    - id: verify
+      shell: bash
+      env:
+        GM_BUNDLE: ${{ inputs.bundle }}
+        GM_OBSERVED: ${{ inputs.observed }}
+      run: bash "$GITHUB_ACTION_PATH/action/verify.sh"

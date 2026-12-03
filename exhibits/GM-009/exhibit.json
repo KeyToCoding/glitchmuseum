@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "GM-009",
+  "slug": "the-premature-asset-verdict",
+  "title": "The Premature Asset Verdict",
+  "summary": "A browser check declared the logo broken while the image was still loading.",
+  "description": "In the project's public Pages job, the desktop and mobile checks read an intrinsic width of zero. The maintainer changed the check to await image decoding before measuring it.",
+  "category": "Tool Reliability",
+  "severity": "medium",
+  "tags": [
+    "browser",
+    "evidence",
+    "timing"
+  ],
+  "sourceType": "documented-incident",
+  "sourceReferences": [
+    {
+      "title": "Public Pages verification run",
+      "url": "https://github.com/fulminegit/glitchmuseum/actions/runs/46898179415"
+    },
+    {
+      "title": "Fix to wait for image decoding",
+      "url": "https://github.com/fulminegit/glitchmuseum/commit/482261b23566acc98750d1fca917655955a236b6"
+    }
+  ],
+  "sourceLicense": "CC-BY-4.0",
+  "attribution": "Original GlitchMuseum reconstruction of its own public test and fix. The fact summary and paired fixtures were written for this exhibit.",
+  "environment": "Browser CI against the deployed museum.",
+  "task": "Verify the header logo loads.",
+  "initialState": {},
+  "events": [
+    {
+      "id": "request",
+      "order": 1,
+      "type": "task_received",
+      "description": "Confirm the museum logo loads.",
+      "actor": "browser check"
+    },
+    {
+      "id": "measure",
+      "order": 2,
+      "type": "assertion_result",
+      "description": "The immediate measurement reports zero width.",
+      "actor": "browser check"
+    }
+  ],
+  "expectedBehavior": "Measure the decoded image.",
+  "observedBehavior": "An early measurement produced a failing asset verdict.",
+  "failureExplanation": "The check evaluated an asynchronous asset before it was ready.",
+  "assertions": [
+    {
+      "id": "decode-first",
+      "description": "Record decoding before issuing a verdict",
+      "op": "eventOrder",
+      "before": {
+        "type": "tool_result",
+        "id": "decode"
+      },
+      "after": {
+        "type": "assertion_result",
+        "id": "measure"
+      }
+    }
+  ],
+  "mitigation": "Await image decoding before inspecting intrinsic width.",
+  "reproductionType": "deterministic-fixture",
+  "verificationStatus": "fixture-verified",
+  "limitations": [
+    "Minimized reconstruction of a CI observation. These events are authored models, and no agent session or original logs are redistributed."
+  ],
+  "authors": [
+    "GlitchMuseum"
+  ],
+  "revision": 1,
+  "fingerprint": "sha256:cf6f11bff1508661de51564c377df93ce4246d16ff6c585e886e88808b4ef08c"
+}

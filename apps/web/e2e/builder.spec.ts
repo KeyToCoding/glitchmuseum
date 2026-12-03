@@ -1,0 +1,74 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import {
+  parseJson,
+  runAssertions,
+  validateBundle,
+  validateFixture,
+} from "../../../packages/core/src/index.js";
+test("review a local trace, edit a rule and export a portable pair", async ({
+  page,
+}) => {
+  await page.goto("./#/builder");
+  await expect(
+    page.getByRole("heading", { name: "Visual Exhibit Builder" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Local trace file")
+    .setInputFiles("examples/traces/claude-code.jsonl");
+  await expect(
+    page.getByRole("group", { name: "Anonymized preview" }),
+  ).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("private-marker");
+  const observedButton = page.getByRole("button", {
+    name: "Download observed fixture",
+  });
+  await expect(observedButton).toBeDisabled();
+  await page.getByLabel("I reviewed the retained evidence").check();
+  await expect(
+    page.getByRole("button", { name: "Add suggested rules" }),
+  ).toBeEnabled();
+  const receipt = page.waitForEvent("download");
+  await observedButton.click();
+  const observed = validateFixture(
+    parseJson(await readFile(await (await receipt).path(), "utf8")),
+  );
+  await page.getByRole("button", { name: "Use reviewed events" }).click();
+  await page.getByLabel("Condition").selectOption("forbid");
+  await page
+    .getByRole("combobox", { name: "Signal", exact: true })
+    .selectOption("failed result");
+  await page.getByRole("button", { name: "Validate both timelines" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Corrected timeline: pass",
+  );
+  const exportButton = page.getByRole("button", {
+    name: "Download regression bundle",
+  });
+  await expect(exportButton).toBeDisabled();
+  await page.getByLabel("I reviewed the export").check();
+  const download = page.waitForEvent("download");
+  await exportButton.click();
+  const bundle = validateBundle(
+    parseJson(await readFile(await (await download).path(), "utf8")),
+  );
+  expect(runAssertions(bundle, observed).status).toBe("fail");
+  expect(runAssertions(bundle, bundle.corrected).status).toBe("pass");
+  await page.getByLabel("Title", { exact: true }).fill("Changed draft");
+  await expect(exportButton).toHaveCount(0);
+});
+test("rejects invalid evidence without exposing raw input", async ({
+  page,
+}) => {
+  await page.goto("./#/builder");
+  await page.getByLabel("Local trace file").setInputFiles({
+    name: "case.jsonl",
+    mimeType: "application/json",
+    buffer: Buffer.from("private-marker"),
+  });
+  await expect(page.getByRole("alert")).toContainText("line 1");
+  await expect(page.locator("main")).not.toContainText("private-marker");
+  await expect(
+    page.getByRole("button", { name: "Use reviewed events" }),
+  ).toHaveCount(0);
+});

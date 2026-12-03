@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node verify.mjs"
+  },
+  "name": "glitchmuseum-fastmcp-local-pilot",
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "fastmcp": "4.30.5",
+    "glitchmuseum-core": "https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-core-0.1.0.tgz"
+  }
+}

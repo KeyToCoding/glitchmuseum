@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Added the local visual builder, trace privacy review and editable rule suggestions.
+- Added a composite Action and a working FastMCP evidence example.
+- Added a documented browser timing exhibit. [Release notes](docs/RELEASE-v0.2.0.md)
+
 ## 0.1.0 (unreleased)
 
 - Added GlitchSpec 1.0.0, exportable JSON Schemas, deterministic assertion reports, and SHA-256 fingerprints.

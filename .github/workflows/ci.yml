@@ -32,3 +32,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - if: runner.os == 'Linux'
         run: npm run test:e2e
+      - if: runner.os == 'Linux'
+        run: node examples/programmatic-api/verify.ts --emit-observed > observed.json
+      - if: runner.os == 'Linux'
+        uses: ./
+        with:
+          bundle: examples/programmatic-api/export-contract.json
+          observed: observed.json

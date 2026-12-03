@@ -89,3 +89,7 @@ Start with the [contribution guide](CONTRIBUTING.md) or the [step-by-step exhibi
 The first eight exhibits are synthetic. Verdicts apply to supplied evidence, and a passing corrected fixture demonstrates satisfaction of the declared assertions. The evaluator has no model inference, shell execution, or agent sandbox. It needs no account or API key. Trace authors must remove sensitive data and verify permission before publication.
 
 Software and schemas use the [Apache License 2.0](LICENSE). Original exhibits, fixtures, and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [NOTICE](NOTICE) for scope and third-party notices.
+
+## Author and run your own regression
+
+Open the visual builder from the museum navigation on this development branch. [Import and review a local trace](docs/TRACE-TO-TEST.md), [evaluate it in GitHub Actions](docs/GITHUB-ACTION.md), or adapt the [FastMCP example](examples/mcp/).

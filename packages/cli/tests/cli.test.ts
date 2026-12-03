@@ -30,9 +30,9 @@ describe("CLI entry point", () => {
     expect(cli("verify", "GM-001", "--fixture", "corrected").status).toBe(0);
     expect(cli("verify", "GM-001", "--fixture", "unknown").status).toBe(2);
     expect(cli("verify", "GM-001", "--observed", "").status).toBe(2);
-    expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(8);
+    expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(9);
     expect(cli("--help").stdout).toContain("--observed");
-    expect(cli("--version").stdout.trim()).toBe("0.1.0");
+    expect(cli("--version").stdout.trim()).toBe("0.2.0");
   });
 
   it("round-trips an exported exhibit and evaluates observed evidence", () => {

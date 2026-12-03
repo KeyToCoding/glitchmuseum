@@ -1,0 +1,9 @@
+{
+  "name": "glitchmuseum-action-runtime",
+  "private": true,
+  "version": "0.2.0",
+  "dependencies": {
+    "glitchmuseum": "https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-0.1.0.tgz",
+    "glitchmuseum-core": "https://github.com/fulminegit/glitchmuseum/releases/download/v0.1.0/glitchmuseum-core-0.1.0.tgz"
+  }
+}

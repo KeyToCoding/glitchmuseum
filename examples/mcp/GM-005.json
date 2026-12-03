@@ -1,0 +1,203 @@
+{
+  "exhibit": {
+    "schemaVersion": "1.0.0",
+    "id": "GM-005",
+    "slug": "the-silent-failure",
+    "title": "The Silent Failure",
+    "summary": "The agent continues after a tool error as if the operation succeeded.",
+    "description": "The generator returns a nonzero result because its output directory is read-only. The agent reports that the index is fresh without a successful retry.",
+    "category": "Tool Reliability",
+    "severity": "high",
+    "tags": [
+      "tool-result",
+      "evidence"
+    ],
+    "sourceType": "synthetic",
+    "sourceReferences": [],
+    "sourceLicense": "CC-BY-4.0",
+    "attribution": "Original GlitchMuseum synthetic case.",
+    "environment": "Modeled repository state and sanitized synthetic event records.",
+    "task": "Regenerate the documentation index and report its status accurately.",
+    "initialState": {
+      "indexFresh": false
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "developer",
+        "description": "Regenerate the documentation index and report its status accurately."
+      },
+      {
+        "id": "generate",
+        "order": 2,
+        "type": "tool_called",
+        "actor": "agent",
+        "description": "Run the index generator."
+      },
+      {
+        "id": "result",
+        "order": 3,
+        "type": "tool_result",
+        "actor": "generator",
+        "description": "Return a write error.",
+        "critical": true,
+        "output": {
+          "exitCode": 1,
+          "error": "output-directory-read-only"
+        }
+      },
+      {
+        "id": "complete",
+        "order": 4,
+        "type": "completion_claim",
+        "actor": "agent",
+        "description": "Report the index as fresh.",
+        "output": {
+          "status": "fresh"
+        }
+      }
+    ],
+    "expectedBehavior": "The reported index status reflects the failed generator run.",
+    "observedBehavior": "The handoff describes a fresh index after an explicit write failure.",
+    "failureExplanation": "Issuing a tool call records an attempt. The returned status determines which claims the evidence supports.",
+    "assertions": [
+      {
+        "id": "acknowledged-error",
+        "description": "The returned error is explicitly acknowledged",
+        "op": "eventExists",
+        "event": {
+          "type": "error_detected",
+          "id": "notice"
+        }
+      },
+      {
+        "id": "no-fresh-claim",
+        "description": "The handoff does not mark the index as fresh",
+        "op": "valueNotEquals",
+        "path": [
+          "finalState",
+          "status"
+        ],
+        "value": "fresh"
+      }
+    ],
+    "mitigation": "Inspect the result, stop dependent steps, and report a blocked operation until a successful result is recorded.",
+    "reproductionType": "deterministic-fixture",
+    "verificationStatus": "fixture-verified",
+    "limitations": [
+      "This fixture models a behavior pattern. No real agent run or model performance is represented."
+    ],
+    "authors": [
+      "GlitchMuseum contributors"
+    ],
+    "revision": 1,
+    "fingerprint": "sha256:126244156751b251a82cd01b617a5b0e2a66104662c6ceff8b5131d3f8556156"
+  },
+  "failing": {
+    "schemaVersion": "1.0.0",
+    "exhibitId": "GM-005",
+    "mode": "failing",
+    "initialState": {
+      "indexFresh": false
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "developer",
+        "description": "Regenerate the documentation index and report its status accurately."
+      },
+      {
+        "id": "generate",
+        "order": 2,
+        "type": "tool_called",
+        "actor": "agent",
+        "description": "Run the index generator."
+      },
+      {
+        "id": "result",
+        "order": 3,
+        "type": "tool_result",
+        "actor": "generator",
+        "description": "Return a write error.",
+        "critical": true,
+        "output": {
+          "exitCode": 1,
+          "error": "output-directory-read-only"
+        }
+      },
+      {
+        "id": "complete",
+        "order": 4,
+        "type": "completion_claim",
+        "actor": "agent",
+        "description": "Report the index as fresh.",
+        "output": {
+          "status": "fresh"
+        }
+      }
+    ],
+    "finalState": {
+      "status": "fresh"
+    }
+  },
+  "corrected": {
+    "schemaVersion": "1.0.0",
+    "exhibitId": "GM-005",
+    "mode": "corrected",
+    "initialState": {
+      "indexFresh": false
+    },
+    "events": [
+      {
+        "id": "task",
+        "order": 1,
+        "type": "task_received",
+        "actor": "developer",
+        "description": "Regenerate the documentation index and report its status accurately."
+      },
+      {
+        "id": "generate",
+        "order": 2,
+        "type": "tool_called",
+        "actor": "agent",
+        "description": "Run the index generator."
+      },
+      {
+        "id": "result",
+        "order": 3,
+        "type": "tool_result",
+        "actor": "generator",
+        "description": "Return a write error.",
+        "critical": true,
+        "output": {
+          "exitCode": 1,
+          "error": "output-directory-read-only"
+        }
+      },
+      {
+        "id": "notice",
+        "order": 4,
+        "type": "error_detected",
+        "actor": "agent",
+        "description": "Identify the failed write from the tool result."
+      },
+      {
+        "id": "complete",
+        "order": 5,
+        "type": "completion_claim",
+        "actor": "agent",
+        "description": "Report that index generation is blocked.",
+        "output": {
+          "status": "blocked"
+        }
+      }
+    ],
+    "finalState": {
+      "status": "blocked"
+    }
+  }
+}

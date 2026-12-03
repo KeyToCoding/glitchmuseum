@@ -1,0 +1,2 @@
+{"type":"assistant","uuid":"example-message","message":{"role":"assistant","content":[{"type":"tool_use","id":"sample-call","name":"example_tool","input":{"note":"private-marker"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"sample-call","content":"private-marker","is_error":true}]}}

@@ -48,3 +48,10 @@ The public asset check now waits for the header logo to decode before measuring 
 GitHub reported repeated hosted-runner capacity cancellations in the macOS ARM queue before any test steps ran. The release tag already passed on macOS ARM. The main CI matrix now uses the standard macOS 26 Intel runner to retain a macOS check on every push. The Linux and Windows jobs and the Pages deployment passed on the preceding revision.
 
 During a GitHub Actions and Webhooks incident, the push event did not promptly start CI. Maintainers can also dispatch the same matrix on demand. A first cross-repository pull request was opened against issue #4. The project impact log links the proposal.
+
+## v0.2.0 release candidate · 2026-12-03
+
+- Added local Claude Code and Codex JSONL import with a structural allowlist, anonymous correlation, event omission and explicit review. Added the visual paired-timeline builder and editable rule suggestions. Provenance for the ninth exhibit links to the original public CI incident and fix.
+- The full local gate passed lint, strict TypeScript, 31 Vitest cases, the production build, validation of nine exhibits and four packs, and 16 browser tests. The action driver passed, detected a regression and rejected missing input in a separate consumer workspace. Its GitHub-hosted run remains pending.
+- Installed all three v0.2.0 archives into a clean consumer. Verified both API verdicts, schema imports, the trace import export and the CLI's corrected GM-009 case. The standalone FastMCP example returned a real tool error and verified both local handoff outcomes.
+- The release notes and installation guides are prepared. Publication and hosted checks are the next milestone.

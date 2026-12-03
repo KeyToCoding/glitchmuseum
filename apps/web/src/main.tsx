@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef } from "react";
+import { lazy, StrictMode, Suspense, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowUpRight, Github } from "lucide-react";
 import {
@@ -19,6 +19,7 @@ import { Contribute, Packs, Spec, Toolkit } from "./pages/Resources";
 import { repositoryUrl } from "./lib/catalog";
 import "./styles.css";
 
+const Builder = lazy(() => import("./pages/Builder"));
 const mark = import.meta.env.BASE_URL + "mark.svg";
 
 function Brand() {
@@ -64,6 +65,7 @@ function App() {
             <NavLink to="/lab">Lab</NavLink>
             <NavLink to="/packs">Packs</NavLink>
             <NavLink to="/spec">Spec</NavLink>
+            <NavLink to="/builder">Builder</NavLink>
           </nav>
           {repositoryUrl ? (
             <a className="header-link" href={repositoryUrl}>
@@ -81,6 +83,14 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/museum" element={<Museum />} />
           <Route path="/museum/:slug" element={<Exhibit />} />
+          <Route
+            path="/builder"
+            element={
+              <Suspense fallback={<p role="status">Loading builder…</p>}>
+                <Builder />
+              </Suspense>
+            }
+          />
           <Route path="/lab" element={<Demo />} />
           <Route path="/packs" element={<Packs />} />
           <Route path="/spec" element={<Spec />} />
