@@ -68,3 +68,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Hosted release CI ran 32 Vitest tests and 20 Chromium tests. A follow-up audit of the published site ran the new Lab and generator tests on desktop and mobile, and checked 34 page/device combinations with no findings in the selected axe rules, console and layout checks. The exact two-archive quick start produced 3/3 PASS checks and the expected 0/3 FAIL result in a fresh directory.
 
 - Checked the public YAML generator pins the v0.2.0 commit, copies valid YAML, and downloads it. The generated workflow passed actionlint. The repository social card is active.
+
+## npm distribution · 2026-12-03
+
+- Published Core, Spec and CLI 0.2.0. Checked the public registry versions and SHA-512 integrity against the inspected GitHub release archives.
+- Installed from the public registry in an independent project. The CLI quick start returned 0 for the corrected fixture and 1 for the failing fixture. The package imports, observed evidence outcomes and invalid-input exit code passed on Node 24.23.0 and 26.13.1. A clean lockfile install passed.
+- Updated the public README, Toolkit and integration guides with the pinned npm commands. The GitHub release archives remain available.

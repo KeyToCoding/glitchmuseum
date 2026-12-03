@@ -12,16 +12,22 @@ GlitchMuseum is an open-source museum and reliability toolkit that turns AI agen
 
 [Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.2.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0)
 
-Install the CLI in an empty directory with Node.js 24 or 26. The verified GitHub archives also work before registry publication.
+Install the CLI in an empty directory with Node.js 24 or 26. The package is available from the public npm registry. [GitHub release archives](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0) are also available.
 
 ```sh
 npm init -y
-npm install --no-save https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-core-0.2.0.tgz https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-0.2.0.tgz
+npm install --save-dev --save-exact glitchmuseum@0.2.0
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
 npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```
 
 The first run passes all three rules. The second reports missing test evidence and exits 1. See the [integration kit](docs/INTEGRATION-KIT.md) to check evidence emitted by your own project.
+
+For the TypeScript API and JSON schemas, install the pinned npm packages.
+
+```sh
+npm install --save-exact glitchmuseum-core@0.2.0 glitchmuseum-spec@0.2.0
+```
 
 ### Run the website locally
 

@@ -1,10 +1,10 @@
 # Integration kit
 
-Start with Node.js 24 or 26 and an empty directory. This installer uses the public v0.2.0 release archives. Both checks run locally.
+Start with Node.js 24 or 26 and an empty directory. Install the pinned CLI from npm. Both checks run locally.
 
 ```sh
 npm init -y
-npm install --no-save https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-core-0.2.0.tgz https://github.com/fulminegit/glitchmuseum/releases/download/v0.2.0/glitchmuseum-0.2.0.tgz
+npm install --save-dev --save-exact glitchmuseum@0.2.0
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
 npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```
@@ -13,9 +13,10 @@ The corrected fixture passes all three rules. The failing fixture misses evidenc
 
 ## Check evidence from your own software
 
-Copy the [TypeScript consumer directory](../examples/programmatic-api/) into an independent project. It includes a pinned contract and a program that generates an observed fixture as it computes an export receipt. Install the two archives as above, then run these commands from that directory.
+Copy the [TypeScript consumer directory](../examples/programmatic-api/) into an independent project. It includes a pinned contract and a program that generates an observed fixture as it computes an export receipt. Install the CLI as above, then run these commands from that directory.
 
 ```sh
+npm install --save-exact glitchmuseum-core@0.2.0
 node verify.ts --emit-observed > observed.json
 npx --no-install glitchmuseum verify ./export-contract.json --observed ./observed.json --json
 node verify.ts --emit-observed --regression > observed.json
