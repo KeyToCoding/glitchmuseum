@@ -1,7 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { compareFixtures, validateFixture } from "glitchmuseum-core";
-import type { EventDifference, Fixture } from "glitchmuseum-core";
+import {
+  compareEvidence,
+  compareFixtures,
+  validateBundle,
+  validateFixture,
+} from "glitchmuseum-core";
+import type { Bundle, EventDifference, Fixture } from "glitchmuseum-core";
 import { bundles } from "../lib/catalog";
 import { downloadJson } from "../lib/download";
 import { readJsonFile } from "../lib/readJsonFile";
@@ -56,6 +61,7 @@ function EventDetail({
 }
 
 export default function Compare() {
+  const [contract, setContract] = useState<Bundle>();
   const [before, setBefore] = useState<Fixture>();
   const [after, setAfter] = useState<Fixture>();
   const [pending, setPending] = useState(false);
@@ -70,6 +76,15 @@ export default function Compare() {
         ? compareFixtures(before, after)
         : undefined,
     [before, after],
+  );
+  const contractMatches =
+    comparison && contract?.exhibit.id === comparison.exhibitId;
+  const summary = useMemo(
+    () =>
+      before && after && comparison
+        ? compareEvidence(before, after, contractMatches ? contract : undefined)
+        : undefined,
+    [before, after, comparison, contract, contractMatches],
   );
   const changes = comparison?.events.filter(isDifference) ?? [];
   const visible = showAll ? (comparison?.events ?? []) : changes;
@@ -92,7 +107,21 @@ export default function Compare() {
     }
   }
 
+  async function loadContract(file: File) {
+    setPending(true);
+    setError("");
+    setContract(undefined);
+    try {
+      setContract(validateBundle(await readJsonFile(file)));
+    } catch {
+      setError("Choose a valid GlitchSpec contract bundle.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   function example() {
+    setContract(demo);
     setBefore(demo.failing);
     setAfter(demo.corrected);
     setError("");
@@ -101,6 +130,7 @@ export default function Compare() {
   }
 
   function clear() {
+    setContract(undefined);
     setBefore(undefined);
     setAfter(undefined);
     setError("");
@@ -108,24 +138,8 @@ export default function Compare() {
   }
 
   function exportSummary() {
-    if (!comparison) return;
-    downloadJson("glitchmuseum-comparison.json", {
-      format: "glitchmuseum-comparison-summary-v1",
-      match: "exact-id-and-type-within-exhibit",
-      exhibitId: comparison.exhibitId,
-      initialStateChanged: comparison.initialStateChanged,
-      finalStateChanged: comparison.finalStateChanged,
-      events: changes.map((item) => ({
-        status: statusLabel(item),
-        type: (item.after ?? item.before)?.type,
-        beforeOrder: item.before?.order ?? null,
-        afterOrder: item.after?.order ?? null,
-        changedFields: item.changedFields,
-        orderChanged: item.orderChanged,
-      })),
-    });
+    if (summary) downloadJson("glitchmuseum-comparison.json", summary);
   }
-
   const candidate =
     selected?.status === "added" &&
     selected.after &&
@@ -164,6 +178,25 @@ export default function Compare() {
             </label>
           ))}
         </div>
+        <label>
+          Optional contract bundle
+          <input
+            type="file"
+            accept=".json,application/json"
+            disabled={pending}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void loadContract(file);
+            }}
+          />
+          {contract && <small>Contract loaded</small>}
+        </label>
+        {comparison && contract && !contractMatches && (
+          <p role="alert">
+            The contract exhibit ID does not match these fixtures.
+          </p>
+        )}
         <div className="actions">
           <button
             type="button"
@@ -218,6 +251,22 @@ export default function Compare() {
               Download JSON summary
             </button>
           </div>
+          {summary?.assessment && (
+            <details className="diff-suggestion">
+              <summary>
+                Contract checks · {summary.assessment.before.toUpperCase()} to{" "}
+                {summary.assessment.after.toUpperCase()}
+              </summary>
+              <ul>
+                {summary.assessment.checks.map((check) => (
+                  <li key={check.id}>
+                    <code>{check.id}</code> {check.before ? "PASS" : "FAIL"} to{" "}
+                    {check.after ? "PASS" : "FAIL"}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="diff-controls">
             <label>
               <input

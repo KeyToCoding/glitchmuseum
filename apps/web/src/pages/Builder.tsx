@@ -146,6 +146,7 @@ export default function Builder() {
   const [draft, setDraft] = useState<Draft>(newDraft);
   const [format, setFormat] = useState<TraceFormat>("claude-code");
   const [trace, setTrace] = useState<TracePreview>();
+  const [eventFilter, setEventFilter] = useState("");
   const [excluded, setExcluded] = useState<string[]>([]);
   const [reviewed, setReviewed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -166,6 +167,7 @@ export default function Builder() {
   function resetImport() {
     request.current++;
     setTrace(undefined);
+    setEventFilter("");
     setExcluded([]);
     setBusy(false);
     setReviewed(false);
@@ -177,7 +179,7 @@ export default function Builder() {
     setBusy(true);
     try {
       if (file.size > maxJsonBytes)
-        throw new Error("Choose a JSONL file of at most 1 MiB.");
+        throw new Error("Choose a JSON or JSONL file of at most 1 MiB.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(
         await file.arrayBuffer(),
       );
@@ -282,10 +284,23 @@ export default function Builder() {
             </option>
             <option value="codex-exec">Codex exec --json</option>
             <option value="codex-session">Codex session JSONL</option>
+            <option value="gemini-cli">Gemini CLI session</option>
           </select>
         </label>
-        <label>
-          Local trace file
+        <label
+          className="trace-drop"
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes("Files"))
+              event.preventDefault();
+          }}
+          onDrop={(event) => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            const file = event.dataTransfer.files[0];
+            if (file) void load(file);
+          }}
+        >
+          Local trace file (select or drop)
           <input
             type="file"
             accept=".jsonl,.ndjson,.json"
@@ -301,27 +316,7 @@ export default function Builder() {
       {trace && (
         <fieldset>
           <legend>Anonymized preview</legend>
-          <details>
-            <summary>Exclude individual events</summary>
-            {trace.events.map((event) => (
-              <label className="review" key={event.id}>
-                <input
-                  type="checkbox"
-                  checked={!excluded.includes(event.id)}
-                  onChange={(e) => {
-                    const keep = e.target.checked;
-                    setExcluded((previous) =>
-                      keep
-                        ? previous.filter((id) => id !== event.id)
-                        : [...previous, event.id],
-                    );
-                    setReviewed(false);
-                  }}
-                />
-                {event.order}. {event.description}
-              </label>
-            ))}
-          </details>
+
           <p>
             Suggested rules are hypotheses. Missing receipts can reflect
             incomplete capture and explicit errors can be expected.
@@ -341,23 +336,36 @@ export default function Builder() {
           )}
           <details>
             <summary>Exclude individual events</summary>
-            {trace.events.map((event) => (
-              <label className="review" key={event.id}>
-                <input
-                  type="checkbox"
-                  checked={!excluded.includes(event.id)}
-                  onChange={(e) => {
-                    setExcluded((previous) =>
-                      e.target.checked
-                        ? previous.filter((id) => id !== event.id)
-                        : [...previous, event.id],
-                    );
-                    setReviewed(false);
-                  }}
-                />
-                {event.order}. {event.description}
-              </label>
-            ))}
+            <label>
+              Filter imported events
+              <select
+                value={eventFilter}
+                onChange={(event) => setEventFilter(event.currentTarget.value)}
+              >
+                <option value="">All events</option>
+                <option value="tool_called">Tool invocations</option>
+                <option value="tool_result">Tool results</option>
+              </select>
+            </label>
+            {trace.events
+              .filter((event) => !eventFilter || event.type === eventFilter)
+              .map((event) => (
+                <label className="review" key={event.id}>
+                  <input
+                    type="checkbox"
+                    checked={!excluded.includes(event.id)}
+                    onChange={(e) => {
+                      setExcluded((previous) =>
+                        e.target.checked
+                          ? previous.filter((id) => id !== event.id)
+                          : [...previous, event.id],
+                      );
+                      setReviewed(false);
+                    }}
+                  />
+                  {event.order}. {event.description}
+                </label>
+              ))}
           </details>
           <p>
             {trace.events.length} tool events retained from {trace.records}{" "}

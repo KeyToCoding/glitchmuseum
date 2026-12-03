@@ -22,6 +22,16 @@ import "./styles.css";
 const Builder = lazy(() => import("./pages/Builder"));
 const Demo = lazy(() => import("./pages/Demo"));
 const Compare = lazy(() => import("./pages/Compare"));
+const Chaos = lazy(() => import("./pages/Chaos"));
+const Portal = lazy(() =>
+  import("./pages/Portal").then(({ Portal }) => ({ default: Portal })),
+);
+const Registry = lazy(() =>
+  import("./pages/Portal").then(({ Registry }) => ({ default: Registry })),
+);
+const Activity = lazy(() =>
+  import("./pages/Portal").then(({ Activity }) => ({ default: Activity })),
+);
 const studio = (
   <Suspense fallback={<p role="status">Loading Studio…</p>}>
     <Builder />
@@ -81,7 +91,7 @@ function App() {
             <NavLink to="/studio/compare">Diff</NavLink>
             <NavLink to="/lab">Lab</NavLink>
             <NavLink to="/packs">Packs</NavLink>
-            <NavLink to="/toolkit">Docs</NavLink>
+            <NavLink to="/docs">Docs</NavLink>
           </nav>
           {repositoryUrl ? (
             <a className="header-link" href={repositoryUrl}>
@@ -117,7 +127,39 @@ function App() {
               </Suspense>
             }
           />
+          <Route
+            path="/lab/chaos"
+            element={
+              <Suspense fallback={<p role="status">Loading scenarios…</p>}>
+                <Chaos />
+              </Suspense>
+            }
+          />
           <Route path="/packs" element={<Packs />} />
+          <Route
+            path="/docs"
+            element={
+              <Suspense fallback={<p role="status">Loading documentation…</p>}>
+                <Portal />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/registry"
+            element={
+              <Suspense fallback={<p role="status">Loading registry…</p>}>
+                <Registry />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/activity"
+            element={
+              <Suspense fallback={<p role="status">Loading activity…</p>}>
+                <Activity />
+              </Suspense>
+            }
+          />
           <Route path="/spec" element={<Spec />} />
           <Route path="/toolkit" element={<Toolkit />} />
           <Route path="/contribute" element={<Contribute />} />

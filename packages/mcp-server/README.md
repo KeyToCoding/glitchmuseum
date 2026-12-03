@@ -1,0 +1,27 @@
+# GlitchMuseum MCP server
+
+From this checkout, install dependencies with `npm ci` and run `npm run build`.
+Launch the local server with `node packages/mcp-server/dist/index.js`. It
+speaks MCP over stdio, so use an MCP client to send requests.
+
+Point your client's local stdio configuration at the built entry point.
+
+```json
+{
+  "mcpServers": {
+    "glitchmuseum": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/glitchmuseum/packages/mcp-server/dist/index.js"
+      ]
+    }
+  }
+}
+```
+
+Search uses the repository's built-in catalog. Validation, verification,
+comparison and suggestions accept inline JSON evidence. Choose and sanitize
+inputs before passing them to a client. The server reads its bundled catalog
+and uses the shared evaluator. The tools do not resolve paths in inputs or
+run tools recorded in evidence. Use `npm test` to exercise stdio with the
+official MCP client.

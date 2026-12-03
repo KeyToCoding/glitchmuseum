@@ -1,0 +1,49 @@
+{
+  "name": "glitchmuseum-vscode",
+  "type": "module",
+  "displayName": "GlitchMuseum",
+  "description": "Validate GlitchSpec contracts and inspect offline regression results.",
+  "version": "0.3.0",
+  "publisher": "glitchmuseum",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fulminegit/glitchmuseum.git"
+  },
+  "categories": [
+    "Testing"
+  ],
+  "main": "./dist/extension.cjs",
+  "browser": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "glitchmuseum.validate",
+        "title": "GlitchMuseum: Validate Contract"
+      },
+      {
+        "command": "glitchmuseum.verify",
+        "title": "GlitchMuseum: Verify Recorded Evidence"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=browser --format=cjs --external:vscode --outfile=dist/extension.cjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "glitchmuseum-core": "0.2.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.100.0",
+    "esbuild": "0.28.2"
+  }
+}

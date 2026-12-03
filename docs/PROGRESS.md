@@ -94,3 +94,11 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Added a strict fixture comparator to Core and a lazy-loaded Studio comparison route. The route supports local file selection, synchronized before/after inspection, next/previous difference, and export of a summary without event payloads.
 - Added deterministic checks for exact matches, unmatched event types, object key order, true relative reordering, invalid input and unrelated exhibit IDs. Browser tests exercised the bundled case, locally selected files, safe JSON summary, and an eventExists candidate that fails on the failing fixture and passes on corrected evidence.
 - Passed lint, TypeScript, production build, 36 unit tests, 24 desktop/mobile browser tests, and validation of 9 exhibit pairs and 4 packs. Axe found no violations in the selected WCAG rules on six routes across two sizes.
+
+## Next Generation ecosystem · 2026-12-03
+
+- Agent Diff can evaluate a single GlitchSpec contract against two fixtures and report individual assertion transitions. The CLI suggests receipt, count, error and ordering checks from paired evidence. The test suite checks that generated rules fail and pass on the expected sides.
+- Studio added local Gemini CLI snapshot and append-only journal import, drag and drop, event filtering and manual review. The OTLP JSON adapter supports GenAI and OpenInference tool spans and drops original identifiers and raw attributes.
+- Added a searchable developer portal, catalog registry, in-memory run history with export and clearing, and a synthetic Chaos Lab built on the existing evaluator. The automated checks cover all five fault scenarios and verify their fingerprints and paired outcomes.
+- The official MCP SDK client exercised the local stdio server. A Python wheel installed into a clean target directory passed the shared evaluator integration test. The VS Code VSIX installed into an isolated extensions directory. The editor commands still need an extension host run.
+- Local production build and validation of 9 exhibit pairs and 4 packs passed. All 28 Chromium desktop and mobile cases and 44 Vitest cases passed. The local benchmark detected regression and correction in all 9 paired cases. These results describe the fixtures and this machine.

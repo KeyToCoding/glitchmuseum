@@ -1,0 +1,33 @@
+{
+  "name": "glitchmuseum-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Local MCP tools for validating and comparing recorded agent evidence",
+  "engines": {
+    "node": "^24.0.0 || ^26.0.0"
+  },
+  "bin": {
+    "glitchmuseum-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/catalog.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b && node ../../scripts/copy-catalog.mjs mcp-server",
+    "prepack": "npm run build && node ../../scripts/package-notices.mjs mcp-server"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "glitchmuseum-core": "0.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

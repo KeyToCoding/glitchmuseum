@@ -4,6 +4,8 @@ import { runAssertions } from "glitchmuseum-core";
 import type { Bundle, Fixture, Report } from "glitchmuseum-core";
 import { downloadJson, downloadText } from "../lib/download";
 
+import { recordRun } from "../lib/runHistory";
+
 type Mode = "failing" | "corrected" | "observed";
 
 function evidence(fixture: Fixture) {
@@ -62,7 +64,11 @@ export function Lab({
         </div>
         <button
           className="button primary"
-          onClick={() => setReport(runAssertions(bundle, active))}
+          onClick={() => {
+            const result = runAssertions(bundle, active);
+            setReport(result);
+            recordRun(result);
+          }}
         >
           <Play size={16} aria-hidden="true" /> Run checks
         </button>

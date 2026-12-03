@@ -1279,3 +1279,32 @@ details summary {
     border-top: 1px solid var(--line);
   }
 }
+
+.registry {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.registry li {
+  padding-block: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.registry li p {
+  margin-top: 0.28rem;
+  font-size: 0.82rem;
+}
+
+.trace-drop {
+  border: 1px dashed var(--line);
+  padding: 0.65rem;
+}
+.trace-drop {
+  border: 1px dashed var(--line, currentColor);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}

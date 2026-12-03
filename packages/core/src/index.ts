@@ -5,3 +5,6 @@ export * from "./validate.js";
 export * from "./evaluate.js";
 export * from "./trace.js";
 export * from "./compare.js";
+export * from "./evidence.js";
+export * from "./otlp.js";
+export * from "./chaos.js";

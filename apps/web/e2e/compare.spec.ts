@@ -20,7 +20,7 @@ test("compares recorded evidence and exports a summary without event payloads", 
   await expect(page.getByRole("status")).toContainText("3 event differences");
   await expect(page.getByText("No matching event.")).toBeVisible();
   await page.getByRole("button", { name: "Next event" }).click();
-  const candidate = page.locator(".diff-suggestion code");
+  const candidate = page.locator(".diff-suggestion pre code");
   await expect(candidate).toContainText("test_finished");
   const rule = assertionSchema.parse(JSON.parse(await candidate.innerText()));
   expect(rule.op).toBe("eventExists");

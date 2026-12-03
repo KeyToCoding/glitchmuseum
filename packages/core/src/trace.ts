@@ -1,7 +1,8 @@
+import { previewGemini } from "./gemini.js";
 import { maxJsonBytes, parseJson } from "./input.js";
 import type { Event } from "./schema.js";
 
-export type TraceFormat = "claude-code" | "codex-exec" | "codex-session";
+export type TraceFormat = "claude-code" | "codex-exec" | "codex-session" | "gemini-cli";
 export interface TracePreview {
   events: Event[];
   skippedRecords: number;
@@ -20,7 +21,8 @@ export function importTrace(text: string, format: TraceFormat): TracePreview {
     text.length > maxJsonBytes ||
     new TextEncoder().encode(text).length > maxJsonBytes
   )
-    throw new Error("Choose a JSONL file of at most 1 MiB.");
+    throw new Error("Choose a JSON or JSONL file of at most 1 MiB.");
+  if (format === "gemini-cli") return previewGemini(text);
   const events: Event[] = [];
   const calls = new Map<string, number>();
   let records = 0;

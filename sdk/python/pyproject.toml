@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glitchmuseum"
+version = "0.3.0.dev0"
+description = "Python interface to the GlitchMuseum evaluator"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+include = ["glitchmuseum"]
