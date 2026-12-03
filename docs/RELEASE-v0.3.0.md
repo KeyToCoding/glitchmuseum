@@ -1,6 +1,6 @@
-# GlitchMuseum v0.3.0 release candidate
+# GlitchMuseum v0.3.0
 
-This candidate adds local workflows for comparing, editing, exchanging and
+This release adds local workflows for comparing, editing, exchanging and
 verifying agent evidence. The GlitchSpec contract remains at schema version
 1.0.0. Existing CLI commands, exhibits, portable packs and hash URLs continue
 to work.
@@ -15,6 +15,7 @@ to work.
 - **Integrations** include a VS Code extension, Python SDK and JUnit output
   from the GitHub Action. The AutoEvals example pairs an offline score with
   the observed evidence verdict.
+- **Navigation** adds keyboard search for pages and exhibits.
 - **Catalog** adds a validated registry manifest, Benchmark Lab, local run
   history and static case summaries for indexing.
 

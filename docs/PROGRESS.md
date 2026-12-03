@@ -134,3 +134,6 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Added a keyboard-searchable exhibit and page index, compact mobile navigation, a revised application palette, and a readable benchmark table. Split catalog routes and search into on-demand chunks. The initial gzip JS bundle fell from 138.59 kB in RC2 to 133.60 kB in the production preview.
 - The Lab now exports a count-only JSON summary alongside the detailed local report. Browser tests verify that it contains only fixed fields and numbered assertion outcomes.
 - The visual sweep covered 16 routes at six widths. Axe checked 32 desktop/mobile combinations using selected WCAG rules. Six focused desktop/mobile tests verified search navigation, schema download and real reports.
+
+- The Python 0.3.0 distribution now includes both license files and a manually dispatched Trusted Publisher workflow with isolated upload permissions. A locally built wheel and its source archive passed inspection. The installed wheel passed the shared-evaluator test on Python 3.12. The hosted matrix covers the supported floor and two newer Python versions.
+- Staged stable npm workspace versions and kept the production domain on its current configuration during DNS preparation. The draft's layout and routing check passed on Linux, Windows, and macOS before version staging.

@@ -1480,3 +1480,20 @@ details summary {
     padding: 0.4rem;
   }
 }
+
+.builder-grid
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="number"]
+  ) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.32rem;
+}

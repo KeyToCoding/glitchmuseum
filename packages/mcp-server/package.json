@@ -1,7 +1,6 @@
 {
   "name": "glitchmuseum-mcp",
-  "version": "0.3.0-rc.2",
-  "private": true,
+  "version": "0.3.0",
   "type": "module",
   "license": "Apache-2.0",
   "description": "Local MCP tools for validating and comparing recorded agent evidence",
@@ -25,7 +24,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "glitchmuseum-core": "0.3.0-rc.2",
+    "glitchmuseum-core": "0.3.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
