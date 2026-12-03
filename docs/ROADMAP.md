@@ -23,16 +23,15 @@
 
 v0.2.0 ships the browser and CLI evaluator, local Builder, Codex and Claude Code importers, reusable GitHub Action, and TypeScript, Python, and FastMCP examples. These examples show interoperability. Public downstream usage is tracked separately when evidence is available.
 
-## Next Generation candidate
+## After v0.3.0
 
-The 0.3.0 candidate adds a local Studio project format, an evidence
+v0.3.0 adds a local Studio project format, an evidence
 comparator, a developer portal, MCP fixtures and server, a VS Code
 extension, a Python SDK, telemetry adapters and a catalog manifest.
 See the [verified milestones](PROGRESS.md) and
-[development guide](NEXT-GENERATION.md).
+[workflow guide](NEXT-GENERATION.md).
 
-The next release checkpoint covers hosted compatibility, end-to-end editor
-commands, package and site deployment, and feedback from independent
-maintainers. Future importers need a documented format and a representative
-fixture. The contribution route remains open for licensed, reproducible
-incidents, adapters, and integrations.
+The next checkpoint is feedback from independent maintainers on one recorded
+workflow each. Future importers need a documented format and a representative
+fixture. Contributions can add licensed, reproducible incidents, adapters,
+and integration examples.

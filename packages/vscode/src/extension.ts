@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import {
+  importOtlpTools,
   importTrace,
   traceFormats,
   maxJsonBytes,
@@ -9,6 +10,8 @@ import {
   validateBundle,
   validateFixture,
 } from "glitchmuseum-core";
+
+const importFormats = [...traceFormats, "otlp"] as const;
 
 async function boundedText(uri: vscode.Uri, limit = maxJsonBytes) {
   const stat = await vscode.workspace.fs.stat(uri);
@@ -78,7 +81,10 @@ export function activate(context: vscode.ExtensionContext) {
       "glitchmuseum.importTrace",
       handle(async () => {
         const format = await vscode.window.showQuickPick(
-          traceFormats.map((format) => ({ label: format, format })),
+          importFormats.map((format) => ({
+            label: format === "otlp" ? "OTLP JSON (single trace)" : format,
+            format,
+          })),
           {
             title: "Trace format",
           },
@@ -98,17 +104,19 @@ export function activate(context: vscode.ExtensionContext) {
           "ndjson",
         ]);
         if (!trace) return;
-        const { events } = importTrace(await boundedText(trace), format.format);
-        await showJson(
-          validateFixture({
-            schemaVersion: "1.0.0",
-            exhibitId: id,
-            mode: "observed",
-            initialState: {},
-            events,
-            finalState: {},
-          }),
-        );
+        const text = await boundedText(trace);
+        const fixture =
+          format.format === "otlp"
+            ? importOtlpTools(parseJson(text), id).fixture
+            : validateFixture({
+                schemaVersion: "1.0.0",
+                exhibitId: id,
+                mode: "observed",
+                initialState: {},
+                events: importTrace(text, format.format).events,
+                finalState: {},
+              });
+        await showJson(fixture);
         void vscode.window.showInformationMessage(
           "Review retained evidence before saving or sharing it.",
         );

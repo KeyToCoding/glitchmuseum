@@ -13,8 +13,8 @@ To build from source, run `npm ci` and `npm run build` from the repository root.
   PASS and FAIL rows and marks failed assertions in the Problems panel.
 
 - Run **GlitchMuseum: Import Local Trace** to turn a selected Claude Code,
-  Codex, Gemini CLI, OpenAI Agents SDK, ACP, LangChain, or OTLP recording in
-  a supported format into an editable observed fixture.
+  Codex, Gemini CLI, OpenAI Agents SDK, ACP, LangChain, or single-trace OTLP
+  recording in a supported format into an editable observed fixture.
 - Run **GlitchMuseum: Explore Exhibit** to inspect a built-in bundle offline.
 
 ## Data and privacy
