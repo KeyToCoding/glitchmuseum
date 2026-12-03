@@ -58,8 +58,24 @@ export default defineConfig({
         ];
         if (site) {
           const card = new URL("social-preview.png", site).href;
+          const software = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "GlitchMuseum",
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web, Windows, macOS, Linux",
+            url: site.href,
+            description:
+              "Compare recorded agent evidence and verify it against regression contracts.",
+            offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+          };
           tags.push(
             { tag: "link", attrs: { rel: "canonical", href: site.href } },
+            {
+              tag: "script",
+              attrs: { type: "application/ld+json" },
+              children: JSON.stringify(software).replaceAll("<", "\\u003c"),
+            },
             { tag: "meta", attrs: { property: "og:url", content: site.href } },
             { tag: "meta", attrs: { property: "og:image", content: card } },
             {

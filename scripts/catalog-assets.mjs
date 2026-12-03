@@ -25,6 +25,45 @@ export async function buildCatalogAssets(site) {
   ];
   if (!site) return assets;
 
+  if (site.pathname === "/") {
+    assets.push(
+      {
+        fileName: "robots.txt",
+        source:
+          "User-agent: *\nAllow: /\nSitemap: " +
+          new URL("sitemap.xml", site).href +
+          "\n",
+      },
+      {
+        fileName: "glitchmuseum/index.html",
+        source: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,follow">
+  <title>GlitchMuseum has moved</title>
+  <link rel="canonical" href="${escape(site.href)}">
+  <script src="/glitchmuseum/redirect.js" defer></script>
+</head>
+<body><main><h1>GlitchMuseum has moved</h1><p><a href="/">Open GlitchMuseum</a></p></main></body>
+</html>
+`,
+      },
+      {
+        fileName: "glitchmuseum/redirect.js",
+        source: [
+          'const target = new URL("/", window.location.origin);',
+          "target.search = window.location.search;",
+          "target.hash = window.location.hash;",
+          "window.location.replace(target.href);",
+          "",
+        ].join("\n"),
+      },
+    );
+  }
+
   const urls = [site.href];
   for (const { exhibit } of bundles) {
     const file = "cases/" + exhibit.slug + "/";

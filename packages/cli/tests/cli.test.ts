@@ -29,13 +29,16 @@ afterAll(() => {
 });
 
 describe("CLI entry point", () => {
-  it("reports all three exit codes and machine-readable data", () => {
+  it("returns the three verification exit codes", () => {
     const result = cli("verify", "GM-001", "--fixture", "failing", "--json");
     expect(result.status).toBe(1);
     expect(JSON.parse(result.stdout).counts.failed).toBe(3);
     expect(cli("verify", "GM-001", "--fixture", "corrected").status).toBe(0);
     expect(cli("verify", "GM-001", "--fixture", "unknown").status).toBe(2);
     expect(cli("verify", "GM-001", "--observed", "").status).toBe(2);
+  });
+
+  it("reports the catalog, help, and installed version", () => {
     expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(9);
     expect(cli("--help").stdout).toContain("--observed");
     const { version } = JSON.parse(

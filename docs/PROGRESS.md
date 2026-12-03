@@ -125,3 +125,8 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Passed lint, TypeScript, 50 Vitest cases, the production build, validation of nine exhibit pairs and four packs, and 36 Chromium cases on desktop and mobile. The axe sweep covered 20 page and viewport combinations without violations in the selected rules, horizontal overflow, or page exceptions.
 - Inspected and installed candidate archives for Core, Spec, CLI and MCP in a clean Node 26 consumer. Verified both regression outcomes, the registry import, OpenAI span import, OTLP reconstruction and the MCP stdio request. The catalog benchmark also detects 9/9 pairs on Node 24.23.0.
 - Rebuilt and installed the final local VSIX and wheel. The Python SDK conformance test passed after installation. Validated the unpublished MCP Registry metadata against the official JSON schema and checked that it matches the npm package name, namespace and candidate version.
+
+## Final release staging
+
+- Opened draft PR #21 and started the hosted compatibility matrix. The first run passed Linux and Windows. The Intel macOS job exceeded Vitest's default per-test timeout while one CLI test launched seven Node processes. Split the checks into two tests and kept the individual subprocess limits.
+- A root build is tested separately from the historical GitHub Pages subpath. Desktop and mobile Chromium followed the legacy exhibit URL, retained its query and fragment, and found the new sitemap and static exhibit page. Page metadata follows the configured HTTPS site URL. Production retains the existing host until the migration is verified.
