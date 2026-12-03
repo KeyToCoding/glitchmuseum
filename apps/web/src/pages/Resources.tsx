@@ -118,7 +118,7 @@ export function Toolkit() {
       <pre className="code-block">
         <code>
           {[
-            "npm install --save-dev --save-exact glitchmuseum@0.2.0",
+            "npm install --save-dev --save-exact glitchmuseum@0.3.0",
             "npx --no-install glitchmuseum verify GM-001 --fixture corrected",
             "npx --no-install glitchmuseum verify GM-001 --fixture failing",
           ].join("\n")}

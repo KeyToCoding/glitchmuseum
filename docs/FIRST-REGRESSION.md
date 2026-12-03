@@ -21,7 +21,7 @@ The corrected fixture returns 0. The failing fixture returns 1. Code 2 means the
 Copy [the consumer example](../examples/programmatic-api/) into a new directory outside the checkout. Install the pinned Core package from npm. The generated lockfile records its integrity. From the new directory, run:
 
 ```sh
-npm install --ignore-scripts --save-exact glitchmuseum-core@0.2.0
+npm install --ignore-scripts --save-exact glitchmuseum-core@0.3.0
 npm run verify
 npm run verify -- --regression
 ```

@@ -92,7 +92,7 @@ export function ActionGenerator() {
             <label>
               Action version
               <select defaultValue={ref}>
-                <option value={ref}>v0.2.0</option>
+                <option value={ref}>Pinned release ({ref.slice(0, 7)})</option>
               </select>
             </label>
             <label>

@@ -14,13 +14,11 @@ test("validates a local contract and reports observed evidence", async ({
     "utf8",
   );
   const { failing } = JSON.parse(file);
-  await scope
-    .getByLabel("Observed fixture")
-    .setInputFiles({
-      name: "observed.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify({ ...failing, mode: "observed" })),
-    });
+  await scope.getByLabel("Observed fixture").setInputFiles({
+    name: "observed.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ ...failing, mode: "observed" })),
+  });
   await scope.getByRole("button", { name: "Run checks" }).click();
   await expect(scope.getByRole("status")).toContainText("FAIL");
   const expected = page.waitForEvent("download");
@@ -30,13 +28,11 @@ test("validates a local contract and reports observed evidence", async ({
   const markdown = await readFile(await (await expected).path(), "utf8");
   expect(markdown).toContain("Verdict FAIL");
   expect(markdown).not.toContain("Export a small report");
-  await scope
-    .getByLabel("Observed fixture")
-    .setInputFiles({
-      name: "observed.json",
-      mimeType: "application/json",
-      buffer: Buffer.from("{}"),
-    });
+  await scope.getByLabel("Observed fixture").setInputFiles({
+    name: "observed.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
   await expect(scope.getByRole("alert")).toBeVisible();
   await expect(
     scope.getByRole("button", { name: "Observed mode" }),
@@ -48,6 +44,11 @@ test("offers only a configured immutable Action reference", async ({
 }) => {
   await page.goto("./#/toolkit");
   const generator = page.locator("section.builder");
+  await expect(
+    generator.getByRole("heading", {
+      name: "GitHub Actions workflow generator",
+    }),
+  ).toBeVisible();
   if (!(await generator.getByLabel("Action version").count())) {
     await expect(
       generator.getByText("A verified release is required", { exact: false }),

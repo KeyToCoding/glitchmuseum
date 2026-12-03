@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fulminegit/glitchmuseum",
+  "description": "Check and compare recorded agent evidence locally with GlitchSpec.",
+  "repository": {
+    "url": "https://github.com/fulminegit/glitchmuseum",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "glitchmuseum-mcp",
+      "version": "0.3.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

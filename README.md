@@ -2,21 +2,19 @@
 
 # GlitchMuseum
 
-**Every AI mistake deserves a regression test.**
-
 GlitchMuseum is an open-source museum and reliability toolkit that turns AI agent failures into portable regression tests. Explore a case, replay its evidence, run its paired fixtures, and reuse the same checks against evidence from your own project.
 
-![GlitchMuseum homepage with the fragmented museum sculpture and collection](docs/assets/home-desktop.png)
+![GlitchMuseum homepage showing a local regression verdict](docs/assets/home-desktop.png)
 
 ## Quick start
 
-[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.2.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0)
+[Open the live museum](https://glitchmuseum.eu/) · [Try the Failure-to-Fix Lab](https://glitchmuseum.eu/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.3.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
 
-Install the CLI in an empty directory with Node.js 24 or 26. The package is available from the public npm registry. [GitHub release archives](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.2.0) are also available.
+Install the CLI in an empty directory with Node.js 24 or 26.
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact glitchmuseum@0.2.0
+npm install --save-dev --save-exact glitchmuseum@0.3.0
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
 npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```
@@ -26,7 +24,7 @@ The first run passes all three rules. The second reports missing test evidence a
 For the TypeScript API and JSON schemas, install the pinned npm packages.
 
 ```sh
-npm install --save-exact glitchmuseum-core@0.2.0 glitchmuseum-spec@0.2.0
+npm install --save-exact glitchmuseum-core@0.3.0 glitchmuseum-spec@0.3.0
 ```
 
 ### Run the website locally
@@ -69,7 +67,7 @@ process.stdout.write(reportJson(report));
 process.exitCode = report.status === "pass" ? 0 : 1;
 ```
 
-Follow the [first regression tutorial](docs/FIRST-REGRESSION.md) for a complete consumer, tarball installation, and a deliberate CI failure. The [CI example](examples/ci-integration/) exercises evidence generated in the consumer.
+Follow the [first regression tutorial](docs/FIRST-REGRESSION.md) for a complete consumer and a deliberate CI failure. The [CI example](examples/ci-integration/) exercises evidence generated in the consumer.
 
 ## GlitchSpec and Glitch Packs
 
@@ -101,4 +99,13 @@ Software and schemas use the [Apache License 2.0](LICENSE). Original exhibits, f
 
 ## Author and run your own regression
 
-Open the visual builder from the museum navigation on this development branch. [Import and review a local trace](docs/TRACE-TO-TEST.md), [evaluate it in GitHub Actions](docs/GITHUB-ACTION.md), or adapt the [FastMCP example](examples/mcp/).
+Open Studio to [import and review a local trace](docs/TRACE-TO-TEST.md)
+and edit its contract. [Evaluate it in GitHub Actions](docs/GITHUB-ACTION.md)
+or adapt the [FastMCP example](examples/mcp/).
+
+## Integrations
+
+Explore [Studio projects and Agent Diff](docs/NEXT-GENERATION.md), install
+the [local MCP server](packages/mcp-server/), or use the shared evaluator
+from the [Python SDK](sdk/python/) or the [VS Code extension](packages/vscode/).
+See the [migration guide](docs/MIGRATE-0.3.md) when upgrading from v0.2.0.

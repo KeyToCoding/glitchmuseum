@@ -1,21 +1,9 @@
 import { useState } from "react";
-import {
-  maxJsonBytes,
-  parseJson,
-  validateBundle,
-  validateFixture,
-} from "glitchmuseum-core";
+import { validateBundle, validateFixture } from "glitchmuseum-core";
 import type { Bundle, Fixture } from "glitchmuseum-core";
 import { Lab } from "./Lab";
 
-async function readJson(file: File) {
-  if (file.size > maxJsonBytes)
-    throw new Error("Choose a JSON file of at most 1 MiB.");
-  const text = new TextDecoder("utf-8", { fatal: true }).decode(
-    await file.arrayBuffer(),
-  );
-  return parseJson(text);
-}
+import { readJsonFile } from "../lib/readJsonFile";
 
 export function LocalLab() {
   const [bundle, setBundle] = useState<Bundle>();
@@ -31,7 +19,7 @@ export function LocalLab() {
     if (kind === "bundle") setBundle(undefined);
     setRevision((value) => value + 1);
     try {
-      const input = await readJson(file);
+      const input = await readJsonFile(file);
       if (kind === "bundle") {
         setBundle(validateBundle(input));
       } else {

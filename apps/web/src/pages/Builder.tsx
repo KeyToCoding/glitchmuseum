@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import {
   categories,
   eventTypes,
+  importOtlpTools,
   importTrace,
   maxJsonBytes,
+  parseJson,
   validateFixture,
 } from "glitchmuseum-core";
 import type {
@@ -22,7 +24,11 @@ import {
 import type { Draft, Rule, Signal } from "../lib/author";
 import { downloadJson } from "../lib/download";
 
+import { createProject, readProject } from "../lib/project";
+import { readJsonFile } from "../lib/readJsonFile";
+
 type Side = "failing" | "corrected";
+type ImportFormat = TraceFormat | "otlp";
 function message(error: unknown) {
   return error instanceof Error
     ? error.message
@@ -37,6 +43,8 @@ function Timeline({
   events: Event[];
   change: (events: Event[]) => void;
 }) {
+  const [query, setQuery] = useState("");
+  const normalized = query.trim().toLowerCase();
   function edit(index: number, patch: Partial<Event>) {
     change(
       events.map((event, i) => (i === index ? { ...event, ...patch } : event)),
@@ -45,90 +53,109 @@ function Timeline({
   return (
     <fieldset>
       <legend>{side === "failing" ? "Failing" : "Corrected"} timeline</legend>
-      {events.map((event, i) => (
-        <div className="builder-event" key={i}>
-          <label>
-            Event {i + 1}
-            <select
-              value={event.type}
-              onChange={(e) => {
-                const { output: _output, ...rest } = event;
-                void _output;
-                change(
-                  events.map((item, n) =>
-                    n === i
-                      ? { ...rest, type: e.target.value as Event["type"] }
-                      : item,
-                  ),
-                );
-              }}
-            >
-              {eventTypes.map((type) => (
-                <option key={type}>{type}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Description
-            <input
-              value={event.description}
-              maxLength={240}
-              onChange={(e) => edit(i, { description: e.target.value })}
-            />
-          </label>
-          {event.type === "tool_result" && (
+      <label>
+        Filter {side} events
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+      {events.map((event, i) => {
+        if (
+          !(event.type + " " + event.description)
+            .toLowerCase()
+            .includes(normalized)
+        )
+          return null;
+        return (
+          <div className="builder-event" key={i}>
             <label>
-              Reported outcome
+              Event {i + 1}
               <select
-                value={
-                  typeof event.output === "object" &&
-                  event.output !== null &&
-                  "outcome" in event.output
-                    ? String(event.output.outcome)
-                    : ""
-                }
+                value={event.type}
                 onChange={(e) => {
-                  const previous =
-                    typeof event.output === "object" &&
-                    !Array.isArray(event.output)
-                      ? { ...event.output }
-                      : {};
-                  delete previous.outcome;
-                  edit(i, {
-                    output: {
-                      ...previous,
-                      ...(e.target.value ? { outcome: e.target.value } : {}),
-                    },
-                  });
+                  const { output: _output, ...rest } = event;
+                  void _output;
+                  change(
+                    events.map((item, n) =>
+                      n === i
+                        ? { ...rest, type: e.target.value as Event["type"] }
+                        : item,
+                    ),
+                  );
                 }}
               >
-                <option value="">Unspecified</option>
-                <option value="ok">Success</option>
-                <option value="error">Error</option>
+                {eventTypes.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
               </select>
             </label>
-          )}
-          <button
-            type="button"
-            className="button subtle"
-            disabled={i === 0}
-            onClick={() => {
-              const next = [...events];
-              next.splice(i - 1, 0, ...next.splice(i, 1));
-              change(next);
-            }}
-          >
-            Move up
-          </button>
-          <button
-            type="button"
-            className="button subtle"
-            onClick={() => change(events.filter((_, n) => i !== n))}
-          >
-            Remove event
-          </button>
-        </div>
-      ))}
+            <label>
+              Description
+              <input
+                value={event.description}
+                maxLength={240}
+                onChange={(e) => edit(i, { description: e.target.value })}
+              />
+            </label>
+            <details>
+              <summary>Inspect event evidence</summary>
+              <pre tabIndex={0}>{JSON.stringify(event, null, 2)}</pre>
+            </details>
+            {event.type === "tool_result" && (
+              <label>
+                Reported outcome
+                <select
+                  value={
+                    typeof event.output === "object" &&
+                    event.output !== null &&
+                    "outcome" in event.output
+                      ? String(event.output.outcome)
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const previous =
+                      typeof event.output === "object" &&
+                      !Array.isArray(event.output)
+                        ? { ...event.output }
+                        : {};
+                    delete previous.outcome;
+                    edit(i, {
+                      output: {
+                        ...previous,
+                        ...(e.target.value ? { outcome: e.target.value } : {}),
+                      },
+                    });
+                  }}
+                >
+                  <option value="">Unspecified</option>
+                  <option value="ok">Success</option>
+                  <option value="error">Error</option>
+                </select>
+              </label>
+            )}
+            <button
+              type="button"
+              className="button subtle"
+              disabled={i === 0}
+              onClick={() => {
+                const next = [...events];
+                next.splice(i - 1, 0, ...next.splice(i, 1));
+                change(next);
+              }}
+            >
+              Move up
+            </button>
+            <button
+              type="button"
+              className="button subtle"
+              onClick={() => change(events.filter((_, n) => i !== n))}
+            >
+              Remove event
+            </button>
+          </div>
+        );
+      })}
       <button
         className="button subtle"
         disabled={events.length >= 256}
@@ -143,9 +170,16 @@ function Timeline({
 }
 
 export default function Builder() {
-  const [draft, setDraft] = useState<Draft>(newDraft);
-  const [format, setFormat] = useState<TraceFormat>("claude-code");
+  const [history, setHistory] = useState(() => ({
+    current: newDraft(),
+    undo: [] as Draft[],
+    redo: [] as Draft[],
+  }));
+  const draft = history.current;
+  const [format, setFormat] = useState<ImportFormat>("claude-code");
+  const [traceId, setTraceId] = useState("");
   const [trace, setTrace] = useState<TracePreview>();
+  const [eventFilter, setEventFilter] = useState("");
   const [excluded, setExcluded] = useState<string[]>([]);
   const [reviewed, setReviewed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -160,12 +194,30 @@ export default function Builder() {
     setError("");
   }
   function update(patch: Partial<Draft>) {
-    setDraft((d) => ({ ...d, ...patch }));
+    setHistory(({ current, undo }) => ({
+      current: { ...current, ...patch },
+      undo: [...undo.slice(-29), current],
+      redo: [],
+    }));
+    invalidate();
+  }
+  function travel(direction: "undo" | "redo") {
+    const opposite = direction === "undo" ? "redo" : "undo";
+    setHistory((previous) => {
+      const current = previous[direction].at(-1);
+      if (!current) return previous;
+      return {
+        current,
+        [direction]: previous[direction].slice(0, -1),
+        [opposite]: [...previous[opposite], previous.current],
+      } as typeof previous;
+    });
     invalidate();
   }
   function resetImport() {
     request.current++;
     setTrace(undefined);
+    setEventFilter("");
     setExcluded([]);
     setBusy(false);
     setReviewed(false);
@@ -177,13 +229,41 @@ export default function Builder() {
     setBusy(true);
     try {
       if (file.size > maxJsonBytes)
-        throw new Error("Choose a JSONL file of at most 1 MiB.");
+        throw new Error("Choose a JSON or JSONL file of at most 1 MiB.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(
         await file.arrayBuffer(),
       );
-      if (ticket === request.current) setTrace(importTrace(text, format));
+      if (ticket !== request.current) return;
+      if (format === "otlp") {
+        const { fixture, skippedSpans } = importOtlpTools(
+          parseJson(text),
+          draft.id,
+          traceId.trim() || undefined,
+        );
+        setTrace({
+          events: fixture.events,
+          skippedRecords: skippedSpans,
+          records: fixture.events.length + skippedSpans,
+        });
+      } else {
+        setTrace(importTrace(text, format));
+      }
     } catch (problem) {
       if (ticket === request.current) setError(message(problem));
+    } finally {
+      if (ticket === request.current) setBusy(false);
+    }
+  }
+  async function loadProject(file: File) {
+    resetImport();
+    const ticket = request.current;
+    setBusy(true);
+    try {
+      const project = readProject(await readJsonFile(file));
+      if (ticket === request.current) update(project);
+    } catch {
+      if (ticket === request.current)
+        setError("Choose a valid Studio project of at most 1 MiB.");
     } finally {
       if (ticket === request.current) setBusy(false);
     }
@@ -213,6 +293,56 @@ export default function Builder() {
         Model a failing run and its correction, then export a regression test.
         Files stay in this tab.
       </p>
+      <div className="actions">
+        <button
+          className="button subtle"
+          disabled={!history.undo.length}
+          onClick={() => travel("undo")}
+        >
+          Undo edit
+        </button>
+        <button
+          className="button subtle"
+          disabled={!history.redo.length}
+          onClick={() => travel("redo")}
+        >
+          Redo edit
+        </button>
+      </div>
+      <details>
+        <summary>Open or save a Studio project</summary>
+        <p>
+          Project files include your editable draft and its reviewed evidence.
+          Store them privately.
+        </p>
+        <div className="actions">
+          <label>
+            Studio project file
+            <input
+              type="file"
+              accept=".json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void loadProject(file);
+              }}
+            />
+          </label>
+          <button
+            className="button subtle"
+            disabled={busy || !!trace}
+            onClick={() => {
+              try {
+                downloadJson("glitchmuseum-project.json", createProject(draft));
+              } catch (problem) {
+                setError(message(problem));
+              }
+            }}
+          >
+            Download editable project
+          </button>
+        </div>
+      </details>
       <h2>Case details</h2>
       <div className="builder-grid">
         <label>
@@ -265,7 +395,8 @@ export default function Builder() {
       <p>
         Optional. The importer keeps tool events, anonymous call numbers and
         explicit outcomes. Prompts, commands, paths, output text and original
-        identifiers are discarded.
+        identifiers are discarded. OTLP also retains completion timestamps and
+        durations.
       </p>
       <div className="builder-grid">
         <label>
@@ -274,7 +405,7 @@ export default function Builder() {
             value={format}
             onChange={(e) => {
               resetImport();
-              setFormat(e.target.value as TraceFormat);
+              setFormat(e.target.value as ImportFormat);
             }}
           >
             <option value="claude-code">
@@ -282,10 +413,46 @@ export default function Builder() {
             </option>
             <option value="codex-exec">Codex exec --json</option>
             <option value="codex-session">Codex session JSONL</option>
+            <option value="gemini-cli">Gemini CLI session</option>
+            <option value="openai-agents">
+              OpenAI Agents SDK span exports (JSONL)
+            </option>
+            <option value="acp-v1">Agent Client Protocol v1 JSONL</option>
+            <option value="langchain-v2">
+              LangChain V2 stream events (JSONL)
+            </option>
+            <option value="otlp">
+              OpenTelemetry OTLP JSON (including OpenInference)
+            </option>
           </select>
         </label>
-        <label>
-          Local trace file
+        {format === "otlp" && (
+          <label>
+            Trace ID (required for multiple traces)
+            <input
+              maxLength={32}
+              value={traceId}
+              onChange={(event) => {
+                resetImport();
+                setTraceId(event.target.value);
+              }}
+            />
+          </label>
+        )}
+        <label
+          className="trace-drop"
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes("Files"))
+              event.preventDefault();
+          }}
+          onDrop={(event) => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            const file = event.dataTransfer.files[0];
+            if (file) void load(file);
+          }}
+        >
+          Local trace file (select or drop)
           <input
             type="file"
             accept=".jsonl,.ndjson,.json"
@@ -301,31 +468,24 @@ export default function Builder() {
       {trace && (
         <fieldset>
           <legend>Anonymized preview</legend>
-          <details>
-            <summary>Exclude individual events</summary>
-            {trace.events.map((event) => (
-              <label className="review" key={event.id}>
-                <input
-                  type="checkbox"
-                  checked={!excluded.includes(event.id)}
-                  onChange={(e) => {
-                    const keep = e.target.checked;
-                    setExcluded((previous) =>
-                      keep
-                        ? previous.filter((id) => id !== event.id)
-                        : [...previous, event.id],
-                    );
-                    setReviewed(false);
-                  }}
-                />
-                {event.order}. {event.description}
-              </label>
-            ))}
-          </details>
+
           <p>
             Suggested rules are hypotheses. Missing receipts can reflect
             incomplete capture and explicit errors can be expected.
           </p>
+          {suggestions.length > 0 && (
+            <ul>
+              {suggestions.map((rule) => (
+                <li key={rule.kind + rule.first}>
+                  {rule.kind === "forbid"
+                    ? "The recording explicitly marks a tool receipt as an error."
+                    : rule.kind === "require"
+                      ? "At least one call appears without any retained tool receipt."
+                      : "A retained call and tool receipt use the same anonymous call number."}
+                </li>
+              ))}
+            </ul>
+          )}
           {suggestions.length > 0 && (
             <button
               className="button subtle"
@@ -341,23 +501,36 @@ export default function Builder() {
           )}
           <details>
             <summary>Exclude individual events</summary>
-            {trace.events.map((event) => (
-              <label className="review" key={event.id}>
-                <input
-                  type="checkbox"
-                  checked={!excluded.includes(event.id)}
-                  onChange={(e) => {
-                    setExcluded((previous) =>
-                      e.target.checked
-                        ? previous.filter((id) => id !== event.id)
-                        : [...previous, event.id],
-                    );
-                    setReviewed(false);
-                  }}
-                />
-                {event.order}. {event.description}
-              </label>
-            ))}
+            <label>
+              Filter imported events
+              <select
+                value={eventFilter}
+                onChange={(event) => setEventFilter(event.currentTarget.value)}
+              >
+                <option value="">All events</option>
+                <option value="tool_called">Tool invocations</option>
+                <option value="tool_result">Tool results</option>
+              </select>
+            </label>
+            {trace.events
+              .filter((event) => !eventFilter || event.type === eventFilter)
+              .map((event) => (
+                <label className="review" key={event.id}>
+                  <input
+                    type="checkbox"
+                    checked={!excluded.includes(event.id)}
+                    onChange={(e) => {
+                      setExcluded((previous) =>
+                        e.target.checked
+                          ? previous.filter((id) => id !== event.id)
+                          : [...previous, event.id],
+                      );
+                      setReviewed(false);
+                    }}
+                  />
+                  {event.order}. {event.description}
+                </label>
+              ))}
           </details>
           <p>
             {trace.events.length} tool events retained from {trace.records}{" "}
@@ -447,6 +620,12 @@ export default function Builder() {
                 <option value="require">Require event</option>
                 <option value="forbid">Forbid event</option>
                 <option value="order">Require event before another</option>
+                <option value="min-count">
+                  Minimum number of matching events
+                </option>
+                <option value="max-count">
+                  Maximum number of matching events
+                </option>
               </select>
             </label>
             {(
@@ -469,6 +648,22 @@ export default function Builder() {
                 </select>
               </label>
             ))}
+            {(rule.kind === "min-count" || rule.kind === "max-count") && (
+              <label>
+                Event count
+                <input
+                  type="number"
+                  min={0}
+                  max={256}
+                  value={rule.count ?? 1}
+                  onChange={(event) => {
+                    const value = event.currentTarget.valueAsNumber;
+                    if (Number.isInteger(value) && value >= 0 && value <= 256)
+                      editRule(i, { count: value });
+                  }}
+                />
+              </label>
+            )}
           </div>
           <button
             className="button subtle"

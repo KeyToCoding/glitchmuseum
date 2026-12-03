@@ -17,9 +17,10 @@ export const signals = [
 ] as const;
 export type Signal = (typeof signals)[number];
 export interface Rule {
-  kind: "require" | "forbid" | "order";
+  kind: "require" | "forbid" | "order" | "min-count" | "max-count";
   first: Signal;
   second: Signal;
+  count?: number | undefined;
 }
 export interface Draft {
   id: string;
@@ -85,6 +86,19 @@ export function assembleDraft(draft: Draft): Bundle {
         before: selector(rule.first),
         after: selector(rule.second),
       };
+    if (rule.kind === "min-count" || rule.kind === "max-count") {
+      const count = rule.count ?? 1;
+      return {
+        id,
+        description:
+          (rule.kind === "min-count" ? "At least " : "At most ") +
+          count +
+          " matching events",
+        op: rule.kind === "min-count" ? "countAtLeast" : "countAtMost",
+        event: selector(rule.first),
+        count,
+      };
+    }
     return {
       id,
       description: rule.kind + " " + rule.first,

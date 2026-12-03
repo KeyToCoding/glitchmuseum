@@ -1,6 +1,6 @@
 {
   "name": "glitchmuseum-spec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "license": "Apache-2.0",
   "description": "JSON Schema contracts for GlitchSpec v1",
@@ -14,7 +14,8 @@
     "./fixture.schema.json": "./fixture.schema.json",
     "./bundle.schema.json": "./bundle.schema.json",
     "./pack.schema.json": "./pack.schema.json",
-    "./portable-pack.schema.json": "./portable-pack.schema.json"
+    "./portable-pack.schema.json": "./portable-pack.schema.json",
+    "./registry.schema.json": "./registry.schema.json"
   },
   "scripts": {
     "prepack": "node ../../scripts/package-notices.mjs spec"

@@ -86,3 +86,45 @@ describe("local structural trace import", () => {
     ).toThrow("line 1");
   });
 });
+
+it("imports ACP v1 call and terminal result updates without IDs or payloads", () => {
+  const preview = importTrace(sample("acp-v1"), "acp-v1");
+  expect(preview.events.map(({ type, output }) => [type, output])).toEqual([
+    ["tool_called", { call: "call-1" }],
+    ["tool_result", { call: "call-1", outcome: "error" }],
+  ]);
+  expect(preview.skippedRecords).toBe(1);
+  expect(JSON.stringify(preview)).not.toMatch(
+    /private-marker|fixture-(session|call)/,
+  );
+  expect(() =>
+    importTrace(
+      sample("acp-v1") +
+        sample("acp-v1").replaceAll("fixture-session", "second-session"),
+      "acp-v1",
+    ),
+  ).toThrow(/Invalid trace record/);
+});
+
+it("imports actual SDK export objects with only anonymous completed function evidence", () => {
+  const preview = importTrace(sample("openai-agents"), "openai-agents");
+  expect(preview.events.map(({ type, output }) => [type, output])).toEqual([
+    ["tool_result", { call: "call-1", outcome: "error" }],
+  ]);
+  expect(preview.skippedRecords).toBe(1);
+  expect(JSON.stringify(preview)).not.toMatch(
+    /fixture-(input|tool|error)|trace_/,
+  );
+});
+
+it("imports LangChain V2 stream events with unknown tool outcomes", () => {
+  const preview = importTrace(sample("langchain-v2"), "langchain-v2");
+  expect(preview.events.map(({ type, output }) => [type, output])).toEqual([
+    ["tool_called", { call: "call-1" }],
+    ["tool_result", { call: "call-1" }],
+  ]);
+  expect(preview.skippedRecords).toBeGreaterThan(1);
+  expect(JSON.stringify(preview)).not.toMatch(
+    /fixture-input|fixture_tool|run_tool/,
+  );
+});

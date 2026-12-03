@@ -1,0 +1,13 @@
+{
+  "name": "glitchmuseum-autoevals-local-pilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs"
+  },
+  "dependencies": {
+    "autoevals": "0.6.0",
+    "glitchmuseum-core": "0.2.0"
+  }
+}

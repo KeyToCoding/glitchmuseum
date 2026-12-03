@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const channel = process.env.PLAYWRIGHT_CHANNEL;
-const localUrl = "http://127.0.0.1:4173/glitchmuseum/";
+const basePath =
+  process.env.GLITCHMUSEUM_TEST_BASE === "/" ? "/" : "/glitchmuseum/";
+const localUrl = "http://127.0.0.1:4173" + basePath;
 const configuredUrl = process.env.GLITCHMUSEUM_PUBLIC_URL;
 const publicUrl = configuredUrl ? new URL(configuredUrl) : undefined;
 if (publicUrl) {
@@ -25,7 +27,8 @@ export default defineConfig({
   ...(!publicUrl && {
     webServer: {
       command:
-        "npm run preview -w @glitchmuseum/web -- --port 4173 --strictPort --base /glitchmuseum/",
+        "npm run preview -w @glitchmuseum/web -- --port 4173 --strictPort --base " +
+        basePath,
       url: localUrl,
       reuseExistingServer: !process.env.CI,
     },

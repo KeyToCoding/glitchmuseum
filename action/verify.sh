@@ -11,6 +11,8 @@ cd "$GITHUB_WORKSPACE"
 status=0
 node "$tool/node_modules/glitchmuseum/dist/index.js" verify --json --observed="$GM_OBSERVED" -- "$GM_BUNDLE" >"$tool/report.json" 2>"$tool/error.json" || status=$?
 if [[ "$status" == 0 || "$status" == 1 ]]; then
+  node "$GITHUB_ACTION_PATH/action/report.mjs" "$tool/report.json" "$tool/junit.xml"
+  printf 'junit=%s\n' "$tool/junit.xml" >> "$GITHUB_OUTPUT"
   printf 'report=%s\n' "$tool/report.json" >> "$GITHUB_OUTPUT"
 fi
 case "$status" in

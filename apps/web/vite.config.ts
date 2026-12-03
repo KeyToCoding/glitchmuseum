@@ -58,8 +58,24 @@ export default defineConfig({
         ];
         if (site) {
           const card = new URL("social-preview.png", site).href;
+          const software = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "GlitchMuseum",
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web, Windows, macOS, Linux",
+            url: site.href,
+            description:
+              "Compare recorded agent evidence and verify it against regression contracts.",
+            offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+          };
           tags.push(
             { tag: "link", attrs: { rel: "canonical", href: site.href } },
+            {
+              tag: "script",
+              attrs: { type: "application/ld+json" },
+              children: JSON.stringify(software).replaceAll("<", "\\u003c"),
+            },
             { tag: "meta", attrs: { property: "og:url", content: site.href } },
             { tag: "meta", attrs: { property: "og:image", content: card } },
             {
@@ -67,7 +83,7 @@ export default defineConfig({
               attrs: {
                 property: "og:image:alt",
                 content:
-                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
               },
             },
             {
@@ -80,27 +96,18 @@ export default defineConfig({
               attrs: {
                 name: "twitter:image:alt",
                 content:
-                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
               },
             },
           );
         }
         return tags;
       },
-      generateBundle() {
-        if (site) {
-          const location = site.href.replaceAll("&", "&amp;");
-          this.emitFile({
-            type: "asset",
-            fileName: "sitemap.xml",
-            source: [
-              '<?xml version="1.0" encoding="UTF-8"?>',
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-              `  <url><loc>${location}</loc></url>`,
-              "</urlset>",
-              "",
-            ].join("\n"),
-          });
+      async generateBundle() {
+        const { buildCatalogAssets } =
+          await import("../../scripts/catalog-assets.mjs");
+        for (const asset of await buildCatalogAssets(site)) {
+          this.emitFile({ type: "asset", ...asset });
         }
         const licenses = Object.entries(notices).map(([name, file]) => {
           const license = require.resolve

@@ -11,6 +11,9 @@ outputs:
   report:
     description: Absolute path to the evaluator JSON report on the runner.
     value: ${{ steps.verify.outputs.report }}
+  junit:
+    description: Absolute path to a JUnit report with numbered assertions and no raw evidence.
+    value: ${{ steps.verify.outputs.junit }}
 runs:
   using: composite
   steps:

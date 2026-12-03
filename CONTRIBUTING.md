@@ -13,3 +13,11 @@ Remove credentials, personal information, internal paths, and customer data befo
 First contributions can strengthen an assertion against missing evidence, improve keyboard navigation, or add an example showing how an evaluation tool can emit an observed fixture. Propose the intended behavior and its evidence first.
 
 Choose an [unassigned good first issue](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) for a concrete task with acceptance criteria. The [help wanted queue](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+no%3Aassignee) includes cross-tool examples and compatibility work. Check the issue for a linked pull request before starting.
+
+## First change
+
+- **Documentation or UI.** Open a public page, record the route and expected behavior, then run its targeted browser test. Include a keyboard path or mobile screenshot when it helps review.
+- **Trace import.** Use a documented source format and a small sample you are allowed to share. Add one fixture that proves the supported fields and one check that sensitive fields stay out of the result.
+- **Integration.** Adapt an existing example to one observable assertion. Show a deliberate failing run and its corrected result in the PR.
+
+Maintain attribution and disclose material AI assistance when the receiving project asks for it. If an issue already has a contributor or an active PR, discuss the work there before opening a competing change.

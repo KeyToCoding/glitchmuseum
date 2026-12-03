@@ -1,0 +1,26 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "1234567890abcdef1234567890abcdef",
+              "spanId": "1234567890abcdef",
+              "startTimeUnixNano": "1764547200000000000",
+              "endTimeUnixNano": "1764547200250000000",
+              "name": "Synthetic recorded tool",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": { "stringValue": "execute_tool" }
+                }
+              ],
+              "status": { "code": 2 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
