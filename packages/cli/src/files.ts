@@ -18,7 +18,17 @@ export async function readLocalJson(argument: string): Promise<unknown> {
   ) {
     throw new Error("Select a JSON file inside the working directory.");
   }
-  const file = await realpath(requested);
+  const file = await realpath(requested).catch(
+    (error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      const displayPath = isAbsolute(argument)
+        ? relative(root, requested)
+        : argument;
+      throw new Error(
+        `Cannot find ${JSON.stringify(displayPath)} in the current working directory.`,
+      );
+    },
+  );
   if (!within(root, file) || !file.toLowerCase().endsWith(".json")) {
     throw new Error(
       "The resolved JSON file must stay inside the working directory.",
