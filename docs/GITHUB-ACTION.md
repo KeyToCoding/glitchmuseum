@@ -27,3 +27,11 @@ See the [independent consumer](../examples/programmatic-api/) for an evidence ge
 The action also exposes a `junit` output. The JUnit report uses numbered assertions.
 Keep the evaluator's separate JSON report private if it contains details
 that should stay in the job workspace.
+
+## Updating the Action
+
+Open a pull request against `main` when changing the Action or its lockfile.
+GitHub requires the three operating-system checks and the three Python
+compatibility checks before merging. If `main` advances, update the pull
+request branch and wait for CI on the updated revision. Maintainers can
+merge their own pull requests after these checks pass.

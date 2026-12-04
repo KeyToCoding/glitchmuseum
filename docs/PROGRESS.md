@@ -147,3 +147,8 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Google and Cloudflare resolved the new GitHub Pages DNS records. GitHub accepted the verified custom domain and approved its certificate for both hostnames. A live request verified HTTPS for [glitchmuseum.eu](https://glitchmuseum.eu/), the redirect from www, and the historical GitHub Pages URL.
 
 - A Linux runner stalled during the browser and OS dependencies installation. Both workflows now use the Chrome distribution installed on GitHub's Ubuntu runners and run the existing Playwright suite with a bounded job duration.
+
+## Default branch protection
+
+- Enabled the [Protect main ruleset](https://github.com/fulminegit/glitchmuseum/rules/28709007) on the public repository. GitHub reports that `main` is protected. The ruleset blocks branch deletion and force pushes, requires a pull request and checks the current base against all six GitHub Actions CI jobs. Required approvals are set to zero for the single-maintainer workflow.
+- Verified that the v0.3.0 tag points to the release commit and contains a single root Action definition. The composite Action uses the pinned v0.3.0 CLI and the published release matrix verified its execution.
