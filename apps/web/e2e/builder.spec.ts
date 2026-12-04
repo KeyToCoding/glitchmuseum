@@ -72,3 +72,62 @@ test("rejects invalid evidence without exposing raw input", async ({
     page.getByRole("button", { name: "Use reviewed events" }),
   ).toHaveCount(0);
 });
+
+test("moves a trace event down with the keyboard and keeps focus", async ({
+  page,
+}) => {
+  await page.goto("./#/builder");
+  const failing = page.getByRole("group", { name: "Failing timeline" });
+  await expect(
+    failing.getByRole("button", { name: "Move up event 1" }),
+  ).toBeDisabled();
+  await expect(
+    failing.getByRole("button", { name: "Move down event 1" }),
+  ).toBeDisabled();
+  const corrected = page.getByRole("group", { name: "Corrected timeline" });
+  const eventType = (index: number) =>
+    corrected.locator(".builder-event").nth(index).locator("select").first();
+  await expect(eventType(0)).toHaveValue("tool_called");
+  await expect(eventType(1)).toHaveValue("tool_result");
+  await expect(
+    corrected.getByRole("button", { name: "Move up event 1" }),
+  ).toBeDisabled();
+  await expect(
+    corrected.getByRole("button", { name: "Move down event 2" }),
+  ).toBeDisabled();
+  const firstDown = corrected.getByRole("button", {
+    name: "Move down event 1",
+  });
+  await expect(firstDown).toHaveText("Move down");
+  // Label in Name (WCAG 2.5.3): the accessible name starts with the visible text and still names the event.
+  await expect(firstDown).toHaveAccessibleName("Move down event 1");
+  await expect(
+    corrected.getByRole("button", { name: "Move up event 2" }),
+  ).toHaveAccessibleName("Move up event 2");
+  await expect(
+    corrected.getByRole("button", { name: "Move up event 2" }),
+  ).toHaveText("Move up");
+  await firstDown.focus();
+  await page.keyboard.press("Enter");
+  await expect(eventType(0)).toHaveValue("tool_result");
+  await expect(eventType(1)).toHaveValue("tool_called");
+  await expect(
+    corrected.getByRole("button", { name: "Move down event 2" }),
+  ).toBeDisabled();
+  const movedUp = corrected.getByRole("button", { name: "Move up event 2" });
+  await expect(movedUp).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(eventType(0)).toHaveValue("tool_called");
+  await expect(eventType(1)).toHaveValue("tool_result");
+  await expect(firstDown).toBeFocused();
+
+  const filter = corrected.getByLabel("Filter corrected events");
+  await filter.fill("tool_called");
+  await expect(corrected.locator(".builder-event")).toHaveCount(1);
+  await firstDown.focus();
+  await page.keyboard.press("Space");
+  await expect(movedUp).toBeFocused();
+  await filter.clear();
+  await expect(eventType(0)).toHaveValue("tool_result");
+  await expect(eventType(1)).toHaveValue("tool_called");
+});

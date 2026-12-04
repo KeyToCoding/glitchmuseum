@@ -152,3 +152,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 
 - Enabled the [Protect main ruleset](https://github.com/fulminegit/glitchmuseum/rules/28709007) on the public repository. GitHub reports that `main` is protected. The ruleset blocks branch deletion and force pushes, requires a pull request and checks the current base against all six GitHub Actions CI jobs. Required approvals are set to zero for the single-maintainer workflow.
 - Verified that the v0.3.0 tag points to the release commit and contains a single root Action definition. The composite Action uses the pinned v0.3.0 CLI and the published release matrix verified its execution.
+
+## Timeline keyboard reordering
+
+- Reviewed PR #19 with both original commits. The accessible names start with the visible button text and include the event position. Resolved the Builder conflict while retaining timeline filtering and evidence inspection from main. The browser test covers reordering in both directions, focus at the boundaries, and a keyboard move while the timeline is filtered.
