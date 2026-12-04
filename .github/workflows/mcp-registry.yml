@@ -1,0 +1,54 @@
+name: Publish MCP server
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published npm version to list in the MCP Registry
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency: mcp-registry
+
+jobs:
+  publish:
+    if: github.repository == 'fulminegit/glitchmuseum' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/mcp-server
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Match the published package to the requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          jq -e --arg version "$RELEASE_VERSION" '
+            .name == "io.github.fulminegit/glitchmuseum" and
+            .version == $version and
+            (.packages | length == 1) and
+            .packages[0].identifier == "glitchmuseum-mcp" and
+            .packages[0].version == $version
+          ' server.json > /dev/null
+      - name: Install and verify the official publisher
+        run: |
+          archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          curl --fail --silent --show-error --location \
+            --output "$archive" \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
+          echo "ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Validate and publish to the official registry
+        run: |
+          publisher="$RUNNER_TEMP/mcp-publisher"
+          "$publisher" validate server.json
+          "$publisher" login github-oidc --registry=https://registry.modelcontextprotocol.io
+          "$publisher" publish server.json

@@ -160,3 +160,8 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 ## Required evidence example
 
 - Documented missing, null, and false values for `requiredFields`. Added three regression cases. The original contribution passed 27 Vitest tests and TypeScript checks before the branch was updated.
+
+## MCP Registry publishing
+
+- Validated the v0.3.0 manifest with the official publisher. The public npm archive matches the manifest and passes its SHA-512 integrity check. Reinstalled the npm server in a separate consumer and verified stdio on Node 24 and 26.
+- Added a manually dispatched publisher limited to protected `main`. It validates the requested npm version against the manifest and uses GitHub OIDC for the registry namespace.
