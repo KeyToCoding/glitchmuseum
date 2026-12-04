@@ -105,6 +105,14 @@ or adapt the [FastMCP example](examples/mcp/).
 
 ## Integrations
 
+| Integration                    | Install or browse                                                                                                                                                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node CLI and TypeScript        | [CLI](https://www.npmjs.com/package/glitchmuseum/v/0.3.0), [Core](https://www.npmjs.com/package/glitchmuseum-core/v/0.3.0), and [Spec](https://www.npmjs.com/package/glitchmuseum-spec/v/0.3.0) on npm                                              |
+| GitHub Actions                 | [GlitchMuseum regression check](https://github.com/marketplace/actions/glitchmuseum-regression-check)                                                                                                                                               |
+| Python                         | [GlitchMuseum on PyPI](https://pypi.org/project/glitchmuseum/0.3.0/). Run `python -m pip install glitchmuseum==0.3.0` and install the Node CLI above.                                                                                               |
+| MCP                            | [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.fulminegit%2Fglitchmuseum/versions/0.3.0) and [npm](https://www.npmjs.com/package/glitchmuseum-mcp/v/0.3.0). Run `npx --yes glitchmuseum-mcp@0.3.0` for local stdio. |
+| VS Code and compatible editors | [Open VSX](https://open-vsx.org/extension/glitchmuseum/glitchmuseum-vscode/0.3.0) and [direct VSIX download](https://github.com/fulminegit/glitchmuseum/releases/download/v0.3.0/glitchmuseum-vscode-0.3.0.vsix)                                    |
+
 Explore [Studio projects and Agent Diff](docs/NEXT-GENERATION.md), install
 the [local MCP server](packages/mcp-server/), or use the shared evaluator
 from the [Python SDK](sdk/python/) or the [VS Code extension](packages/vscode/).

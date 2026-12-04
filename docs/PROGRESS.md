@@ -174,3 +174,11 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 ## Open VSX distribution
 
 - Inspected the released v0.3.0 VSIX and matched its SHA-256 digest. The archive contains the GlitchMuseum icon, description, README and license files. Prepared a manual workflow restricted to protected `main` to publish that exact archive.
+
+- The [Open VSX publishing run](https://github.com/fulminegit/glitchmuseum/actions/runs/47432322652) created the namespace and published [GlitchMuseum v0.3.0](https://open-vsx.org/extension/glitchmuseum/glitchmuseum-vscode). The public API and download returned HTTP 200 after publication. The registry VSIX SHA-256 matched the GitHub release archive, and a clean VS Code profile installed and listed `glitchmuseum.glitchmuseum-vscode@0.3.0`. The temporary GitHub environment secret was removed. Open VSX reports the namespace as unverified.
+
+
+## Public v0.3.0 distribution links
+
+- Added the verified npm, GitHub Marketplace, PyPI, MCP Registry, and Open VSX channels to the developer toolkit and README. Corrected the toolkit's Core and Spec commands to v0.3.0 and documented the direct VSIX install.
+- Ran `npm run check`. The 54 unit tests and 40 applicable desktop/mobile browser tests passed. The two root-only browser cases were skipped in the local project-path run. Checked all 10 URLs on the public sitemap separately. Each returned HTTP 200 with a self-referencing canonical.
