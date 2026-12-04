@@ -33,6 +33,9 @@ official MCP client.
 
 ## Registry metadata
 
+The official MCP Registry lists [GlitchMuseum v0.3.0](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.fulminegit%2Fglitchmuseum/versions/0.3.0)
+under `io.github.fulminegit/glitchmuseum`.
+
 The manifest at [server.json](server.json) declares local stdio
 and an npm distribution. Its namespace matches the package's `mcpName`.
 Registry submission requires a matching published npm version and the
