@@ -138,7 +138,7 @@ function Timeline({
           <button
             type="button"
             className="button subtle"
-            aria-label={"Move event " + (i + 1) + " up"}
+            aria-label={"Move up event " + (i + 1)}
             disabled={i === 0}
             ref={(node) => {
               upRefs.current[i] = node;
@@ -150,7 +150,7 @@ function Timeline({
           <button
             type="button"
             className="button subtle"
-            aria-label={"Move event " + (i + 1) + " down"}
+            aria-label={"Move down event " + (i + 1)}
             disabled={i === events.length - 1}
             ref={(node) => {
               downRefs.current[i] = node;
