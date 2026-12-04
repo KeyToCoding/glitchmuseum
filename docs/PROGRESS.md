@@ -170,3 +170,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 ## PyPI distribution
 
 - Published [GlitchMuseum v0.3.0](https://pypi.org/project/glitchmuseum/0.3.0/) from the release tag using [Trusted Publishing](https://github.com/fulminegit/glitchmuseum/actions/runs/47429500912). PyPI lists the wheel and source distribution with Apache-2.0 metadata. Installed both directly from PyPI in separate Python 3.12 environments. The wheel validated a contract and reproduced both expected verdicts against the npm CLI.
+
+## Open VSX distribution
+
+- Inspected the released v0.3.0 VSIX and matched its SHA-256 digest. The archive contains the GlitchMuseum icon, description, README and license files. Prepared a manual workflow restricted to protected `main` to publish that exact archive.
