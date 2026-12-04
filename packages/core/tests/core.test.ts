@@ -71,6 +71,26 @@ describe("catalog regressions", () => {
   }
 });
 
+describe("requiredFields evidence", () => {
+  it.each([
+    ["missing", {}, "fail"],
+    ["null", { migrationNote: null }, "fail"],
+    ["false", { migrationNote: false }, "pass"],
+  ] as const)("handles %s evidence", (_, evidence, verdict) => {
+    const bundle = bundleFor("GM-007");
+    const observed = {
+      ...bundle.corrected,
+      finalState: {
+        deliverables: { implementation: "src/export.ts", ...evidence },
+      },
+    };
+
+    expect(runAssertions(bundle, observed, ["required-evidence"]).status).toBe(
+      verdict,
+    );
+  });
+});
+
 describe("canonical content and reports", () => {
   it("uses stable ordering, keeps array order, and hashes canonical UTF-8 JSON", () => {
     expect(canonicalize({ z: 1, a: [2, { z: 4, a: "é" }] })).toEqual(

@@ -156,3 +156,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 ## Timeline keyboard reordering
 
 - Reviewed PR #19 with both original commits. The accessible names start with the visible button text and include the event position. Resolved the Builder conflict while retaining timeline filtering and evidence inspection from main. The browser test covers reordering in both directions, focus at the boundaries, and a keyboard move while the timeline is filtered.
+
+## Required evidence example
+
+- Documented missing, null, and false values for `requiredFields`. Added three regression cases. The original contribution passed 27 Vitest tests and TypeScript checks before the branch was updated.
