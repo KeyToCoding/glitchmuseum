@@ -30,7 +30,7 @@ that should stay in the job workspace.
 
 ## Publish the report as a short-lived artifact
 
-The `report` output is the only reliable way to locate the file: the action writes it inside the runner's temporary directory, so a fixed path will not find it. [glitchmuseum-report-artifact.yml](../examples/ci-integration/glitchmuseum-report-artifact.yml) is the complete workflow.
+The `report` output is the only reliable way to locate the file: the action writes it inside the runner's temporary directory, so a fixed path will not find it. The report itself holds assertion descriptions, `detail` strings, fingerprints and a runner path, so do not upload it as is. Copy an explicit allowlist of fields into a new file and upload that file. [glitchmuseum-report-artifact.yml](../examples/ci-integration/glitchmuseum-report-artifact.yml) is the complete workflow.
 
 ```yaml
 - id: regression
@@ -62,14 +62,14 @@ The `report` output is the only reliable way to locate the file: the action writ
     if-no-files-found: error
 ```
 
-Four details keep the upload from changing what the job reports:
+The pinned commit is the one the `v0.2.0` tag points to. Four details keep the upload small and the job status honest:
 
-- **Explicit allowlist.** The artifact and the job summary both read a new file that `jq` builds from the fields a reviewer needs: the exhibit ID, the revision, the status, the assertion counts and each assertion's ID, operator and pass flag. The evaluator report itself is never uploaded or echoed, so descriptions, details, file paths and fingerprints stay in the job workspace.
+- **Allowlist.** The shareable file has the exhibit ID, the revision, the status, the counts, and for each assertion its ID, operator and pass flag. Descriptions, `detail` strings, fingerprints, file paths and trace content stay out of the artifact and the job summary.
+- **Same selection in the summary.** The workflow writes the job summary from the shareable file, so it lists failed assertions by ID and operator only.
 - **Short retention.** `retention-days: 3` keeps the file only as long as a review needs it; the default is 90 days. Raise it only when your process keeps artifacts longer.
 - **Preserved job status.** The evaluation step still fails the job on a regression. The steps that read the report run with `if: always()`, so the upload and the summary happen after a failure without a `continue-on-error` that would turn the job green.
-- **Same fields in the summary.** The summary step reads the same allowlisted file and prints the exhibit, the revision, the counts and the failed assertion IDs with their operators, never the free-form descriptions.
 
-The action writes a report only for exit code 0 and 1. Invalid evidence exits with 2 and produces no report, so the guarded steps are skipped and the job fails on the evaluation step.
+The action writes a report only for exit code 0 and 1. Invalid evidence exits with 2 and produces no report, so the guarded steps are skipped, no artifact is uploaded and the job fails on the evaluation step.
 
 ## Updating the Action
 
