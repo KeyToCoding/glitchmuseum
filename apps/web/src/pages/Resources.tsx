@@ -202,10 +202,14 @@ export function Toolkit() {
           </pre>
         </li>
         <li>
+          <a href="https://marketplace.visualstudio.com/items?itemName=glitchmuseum.glitchmuseum-vscode">
+            GlitchMuseum on Visual Studio Marketplace
+          </a>{" "}
+          or{" "}
           <a href="https://open-vsx.org/extension/glitchmuseum/glitchmuseum-vscode/0.3.0">
-            Editor extension on Open VSX
+            Open VSX
           </a>
-          . In VS Code 1.100 or later,{" "}
+          . For offline installation in VS Code 1.100 or later,{" "}
           <a href="https://github.com/fulminegit/glitchmuseum/releases/download/v0.3.0/glitchmuseum-vscode-0.3.0.vsix">
             download the release VSIX
           </a>{" "}

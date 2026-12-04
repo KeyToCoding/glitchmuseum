@@ -182,3 +182,9 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 
 - Added the verified npm, GitHub Marketplace, PyPI, MCP Registry, and Open VSX channels to the developer toolkit and README. Corrected the toolkit's Core and Spec commands to v0.3.0 and documented the direct VSIX install.
 - Ran `npm run check`. The 54 unit tests and 40 applicable desktop/mobile browser tests passed. The two root-only browser cases were skipped in the local project-path run. Checked all 10 URLs on the public sitemap separately. Each returned HTTP 200 with a self-referencing canonical.
+
+
+## Visual Studio Marketplace distribution
+
+- Microsoft made the [GlitchMuseum v0.3.0 listing](https://marketplace.visualstudio.com/items?itemName=glitchmuseum.glitchmuseum-vscode) public after its verification step. The Marketplace VSIX SHA-256 matches the GitHub release. A clean VS Code profile installed the extension directly from the Marketplace by ID and version and listed `glitchmuseum.glitchmuseum-vscode@0.3.0`.
+- Updated the developer toolkit and repository documentation with the working Marketplace listing and kept the Open VSX and offline VSIX installation options.

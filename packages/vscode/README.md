@@ -4,7 +4,7 @@ Validate GlitchSpec contracts, check recorded tool evidence, and inspect
 regression results in the editor. The extension requires VS Code 1.100 or
 later and a trusted workspace.
 
-Install [GlitchMuseum v0.3.0 from Open VSX](https://open-vsx.org/extension/glitchmuseum/glitchmuseum-vscode/0.3.0)
+Install GlitchMuseum from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=glitchmuseum.glitchmuseum-vscode), or use [GlitchMuseum v0.3.0 on Open VSX](https://open-vsx.org/extension/glitchmuseum/glitchmuseum-vscode/0.3.0)
 in editors that use that registry. In VS Code, download the
 [release VSIX](https://github.com/fulminegit/glitchmuseum/releases/download/v0.3.0/glitchmuseum-vscode-0.3.0.vsix)
 and run **Extensions: Install from VSIX**.
