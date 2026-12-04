@@ -1,7 +1,20 @@
+import { previewGemini } from "./gemini.js";
 import { maxJsonBytes, parseJson } from "./input.js";
 import type { Event } from "./schema.js";
 
-export type TraceFormat = "claude-code" | "codex-exec" | "codex-session";
+export const traceFormats = [
+  "claude-code",
+  "codex-exec",
+  "codex-session",
+  "gemini-cli",
+  "openai-agents",
+  "acp-v1",
+  "langchain-v2",
+] as const;
+export type TraceFormat = (typeof traceFormats)[number];
+export function isTraceFormat(value: unknown): value is TraceFormat {
+  return traceFormats.some((format) => format === value);
+}
 export interface TracePreview {
   events: Event[];
   skippedRecords: number;
@@ -20,10 +33,13 @@ export function importTrace(text: string, format: TraceFormat): TracePreview {
     text.length > maxJsonBytes ||
     new TextEncoder().encode(text).length > maxJsonBytes
   )
-    throw new Error("Choose a JSONL file of at most 1 MiB.");
+    throw new Error("Choose a JSON or JSONL file of at most 1 MiB.");
+  if (format === "gemini-cli") return previewGemini(text);
   const events: Event[] = [];
   const calls = new Map<string, number>();
   let records = 0;
+  let captureId: string | undefined;
+  const agentsSpans = new Set<string>();
   let skippedRecords = 0;
   function add(
     type: "tool_called" | "tool_result",
@@ -58,10 +74,85 @@ export function importTrace(text: string, format: TraceFormat): TracePreview {
       throw new Error("At most 4096 records can be imported.");
     try {
       const row = object(parseJson(raw));
-      if (typeof row.type !== "string")
-        throw new Error("Expected a typed JSON object.");
       const prior = events.length;
-      if (format === "claude-code") {
+      if (format === "openai-agents") {
+        if (row.object !== "trace" && row.object !== "trace.span")
+          throw new Error("Expected an SDK export record.");
+        if (row.object === "trace.span") {
+          if (typeof row.trace_id !== "string" || !row.trace_id.length)
+            throw new Error("Missing trace ID.");
+          if (captureId && captureId !== row.trace_id)
+            throw new Error("Select one recording.");
+          captureId = row.trace_id;
+          if (
+            object(row.span_data).type === "function" &&
+            row.ended_at !== null
+          ) {
+            if (
+              typeof row.id !== "string" ||
+              agentsSpans.has(row.id) ||
+              typeof row.started_at !== "string" ||
+              typeof row.ended_at !== "string" ||
+              !Number.isFinite(Date.parse(row.started_at)) ||
+              !Number.isFinite(Date.parse(row.ended_at)) ||
+              Date.parse(row.ended_at) < Date.parse(row.started_at) ||
+              (row.error !== null &&
+                typeof object(row.error).message !== "string")
+            )
+              throw new Error("Invalid completed function span.");
+            agentsSpans.add(row.id);
+            add(
+              "tool_result",
+              row.id,
+              row.error === null ? undefined : "error",
+            );
+          }
+        }
+      } else if (format === "acp-v1") {
+        if (row.jsonrpc !== "2.0")
+          throw new Error("Expected an ACP JSON-RPC record.");
+        if (row.method === "session/update" && !Object.hasOwn(row, "id")) {
+          const params = object(row.params);
+          if (typeof params.sessionId !== "string" || !params.sessionId.length)
+            throw new Error("Missing session ID.");
+          if (captureId && captureId !== params.sessionId)
+            throw new Error("Select one recording.");
+          captureId = params.sessionId;
+          const update = object(params.update);
+          if (
+            update.sessionUpdate === "tool_call" ||
+            update.sessionUpdate === "tool_call_update"
+          ) {
+            if (update.sessionUpdate === "tool_call")
+              add("tool_called", update.toolCallId);
+            if (update.status === "completed" || update.status === "failed")
+              add(
+                "tool_result",
+                update.toolCallId,
+                update.status === "failed" ? "error" : "ok",
+              );
+          }
+        }
+      } else if (format === "langchain-v2") {
+        if (
+          typeof row.event !== "string" ||
+          typeof row.run_id !== "string" ||
+          !row.run_id.length ||
+          !Array.isArray(row.parent_ids) ||
+          row.parent_ids.some(
+            (parent) => typeof parent !== "string" || !parent.length,
+          )
+        )
+          throw new Error("Expected a V2 StreamEvent.");
+        const root = row.parent_ids[0] ?? row.run_id;
+        if (captureId && captureId !== root)
+          throw new Error("Select one recording.");
+        captureId = root;
+        if (row.event === "on_tool_start") add("tool_called", row.run_id);
+        if (row.event === "on_tool_end") add("tool_result", row.run_id);
+      } else if (typeof row.type !== "string") {
+        throw new Error("Expected a typed JSON object.");
+      } else if (format === "claude-code") {
         const message = object(row.message);
         if (
           (row.type === "assistant" || row.type === "user") &&

@@ -9,7 +9,7 @@ import {
 test("review a local trace, edit a rule and export a portable pair", async ({
   page,
 }) => {
-  await page.goto("./#/builder");
+  await page.goto("./#/studio");
   await expect(
     page.getByRole("heading", { name: "Visual Exhibit Builder" }),
   ).toBeVisible();
@@ -120,4 +120,14 @@ test("moves a trace event down with the keyboard and keeps focus", async ({
   await expect(eventType(0)).toHaveValue("tool_called");
   await expect(eventType(1)).toHaveValue("tool_result");
   await expect(firstDown).toBeFocused();
+
+  const filter = corrected.getByLabel("Filter corrected events");
+  await filter.fill("tool_called");
+  await expect(corrected.locator(".builder-event")).toHaveCount(1);
+  await firstDown.focus();
+  await page.keyboard.press("Space");
+  await expect(movedUp).toBeFocused();
+  await filter.clear();
+  await expect(eventType(0)).toHaveValue("tool_result");
+  await expect(eventType(1)).toHaveValue("tool_called");
 });

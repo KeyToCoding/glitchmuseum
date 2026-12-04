@@ -14,12 +14,24 @@ jobs:
           persist-credentials: false
       - run: node ./test/emit-observed.mjs > observed.json
       - id: regression
-        uses: fulminegit/glitchmuseum@v0.2.0
+        uses: fulminegit/glitchmuseum@v0.3.0
         with:
           bundle: test/contract.json
           observed: observed.json
 ```
 
-The version reference becomes available when the release is tagged. For production workflows, pin its commit SHA. The action validates both inputs through the same CLI used locally and emits 0 for a pass, 1 for a regression and 2 for invalid evidence. For valid inputs the `report` output contains the path to the evaluator report. The action avoids logging raw evidence. If you choose to upload the report, review the data it contains and use an explicit artifact policy. The composite action uses Node 24, Bash and a lockfile whose artifacts are downloaded with lifecycle scripts disabled. The release archives are integrity-pinned and are publicly available from GitHub.
+For production workflows, pin the release commit SHA. The action validates both inputs through the same CLI used locally and emits 0 for a pass, 1 for a regression and 2 for invalid evidence. For valid inputs the `report` output contains the path to the evaluator report. The action avoids logging raw evidence. If you choose to upload the report, review the data it contains and use an explicit artifact policy. The composite action uses Node 24, Bash and a lockfile that pins the integrity of the npm archives. Lifecycle scripts are disabled.
 
 See the [independent consumer](../examples/programmatic-api/) for an evidence generator that you can adapt. Use `node verify.ts --emit-observed` inside that example to produce the fixture.
+
+The action also exposes a `junit` output. The JUnit report uses numbered assertions.
+Keep the evaluator's separate JSON report private if it contains details
+that should stay in the job workspace.
+
+## Updating the Action
+
+Open a pull request against `main` when changing the Action or its lockfile.
+GitHub requires the three operating-system checks and the three Python
+compatibility checks before merging. If `main` advances, update the pull
+request branch and wait for CI on the updated revision. Maintainers can
+merge their own pull requests after these checks pass.

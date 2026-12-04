@@ -2,6 +2,7 @@ import { Grid2X2, List, Search, X } from "lucide-react";
 import { parsePath, useSearchParams } from "react-router-dom";
 import {
   categories,
+  eventTypes,
   severities,
   sourceTypes,
   verificationStatuses,
@@ -9,7 +10,28 @@ import {
 import { ExhibitCard } from "../components/ExhibitCard";
 import { bundles, provenance, verification } from "../lib/catalog";
 
+const recordedAgents = Array.from(
+  new Set(
+    bundles.flatMap(({ exhibit }) =>
+      exhibit.agentName ? [exhibit.agentName] : [],
+    ),
+  ),
+).sort();
 const filters = [
+  ...(recordedAgents.length
+    ? [
+        {
+          key: "agent",
+          label: "Recorded agent",
+          options: recordedAgents.map((item) => [item, item]),
+        },
+      ]
+    : []),
+  {
+    key: "event",
+    label: "Recorded event",
+    options: eventTypes.map((type) => [type, type.replaceAll("_", " ")]),
+  },
   {
     key: "category",
     label: "Category",
@@ -49,18 +71,26 @@ export function Museum() {
   const search = params.get("q") ?? "";
   const sort = params.get("sort") ?? "id";
   const list = params.get("view") === "list";
-  const query = search.trim().toLowerCase();
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = bundles
     .map(({ exhibit }) => exhibit)
     .filter(
       (exhibit) =>
-        [
-          exhibit.id,
-          exhibit.title,
-          exhibit.summary,
-          exhibit.category,
-          ...exhibit.tags,
-        ].some((value) => value.toLowerCase().includes(query)) &&
+        terms.every((term) =>
+          [
+            exhibit.id,
+            exhibit.title,
+            exhibit.summary,
+            exhibit.category,
+            ...exhibit.tags,
+            exhibit.agentName ?? "",
+            exhibit.modelName ?? "",
+            ...exhibit.events.map((event) => event.type.replaceAll("_", " ")),
+          ].some((value) => value.toLowerCase().includes(term)),
+        ) &&
+        (!params.get("agent") || params.get("agent") === exhibit.agentName) &&
+        (!params.get("event") ||
+          exhibit.events.some((event) => event.type === params.get("event"))) &&
         (!params.get("category") ||
           params.get("category") === exhibit.category) &&
         (!params.get("severity") ||
@@ -90,9 +120,6 @@ export function Museum() {
 
   return (
     <section className="shell inner-page">
-      <p className="eyebrow">
-        <span className="pixel" /> The collection
-      </p>
       <h1>Museum Explorer</h1>
       <p className="page-intro">
         Inspect the evidence behind recurring agent failures and take a

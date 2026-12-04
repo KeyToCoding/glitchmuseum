@@ -2,14 +2,14 @@
 
 ## 0.1.0 MVP · 2026-12-02
 
-| Area | Completed work | Main files |
-| --- | --- | --- |
-| Foundation | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
-| Core | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports | `packages/core/`, `packages/spec/`, `scripts/schema.mjs` |
-| Catalog | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs | `exhibits/`, `packs/`, `scripts/validate.mjs` |
-| Museum | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/` |
-| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example | `packages/cli/`, `examples/` |
-| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/` |
+| Area        | Completed work                                                                                          | Main files                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Foundation  | Initialized Git on `main`, researched the landscape, and fixed the LTS baseline                         | `AGENTS.md`, `docs/LANDSCAPE.md`, `package.json`, `package-lock.json` |
+| Core        | Strict GlitchSpec parsing, canonical SHA-256, 10 operators, and repeatable JSON reports                 | `packages/core/`, `packages/spec/`, `scripts/schema.mjs`              |
+| Catalog     | Eight synthetic pairs checked against the exact intended failing conditions, and four reusable packs    | `exhibits/`, `packs/`, `scripts/validate.mjs`                         |
+| Museum      | Responsive homepage, filterable collection, direct routes, interactive replay, local lab, and downloads | `apps/web/`, `docs/assets/`                                           |
+| Integration | CLI and API, verified package tarballs, independent consumer, and external CI workflow example          | `packages/cli/`, `examples/`                                          |
+| Open source | Contribution and maintainer guides, licensure, publication preparation, and Pages workflow              | `README.md`, `LICENSE`, `NOTICE`, `.github/`, `docs/`                 |
 
 Decisions include Node 24 as the supported baseline with Node 26 also supported, hash routing and relative assets for Pages, Apache-2.0 for software and schema files, and CC BY 4.0 for original exhibits and documentation. Fingerprints cover both paired fixtures and all present exhibit content except the fingerprint itself. The web build self-hosts fonts and bundles the same validator and evaluator as the CLI.
 
@@ -68,3 +68,91 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Hosted release CI ran 32 Vitest tests and 20 Chromium tests. A follow-up audit of the published site ran the new Lab and generator tests on desktop and mobile, and checked 34 page/device combinations with no findings in the selected axe rules, console and layout checks. The exact two-archive quick start produced 3/3 PASS checks and the expected 0/3 FAIL result in a fresh directory.
 
 - Checked the public YAML generator pins the v0.2.0 commit, copies valid YAML, and downloads it. The generated workflow passed actionlint. The repository social card is active.
+
+## npm distribution · 2026-12-03
+
+- Published Core, Spec and CLI 0.2.0. Checked the public registry versions and SHA-512 integrity against the inspected GitHub release archives.
+- Installed from the public registry in an independent project. The CLI quick start returned 0 for the corrected fixture and 1 for the failing fixture. The package imports, observed evidence outcomes and invalid-input exit code passed on Node 24.23.0 and 26.13.1. A clean lockfile install passed.
+- Updated the public README, Toolkit and integration guides with the pinned npm commands. The GitHub release archives remain available.
+
+## Organic discovery · 2026-12-03
+
+- Verified the repository description and all 20 public topics. The unassigned good first issue queue contains #2, #5 and #17. Pinned #17 and marked #10 and #14 as help wanted.
+- Added canonical metadata, the homepage sitemap, and contributor links. The sitemap lists the canonical homepage because exhibits use fragment routes on that document.
+- Verified the production candidate with lint, type checks, 32 unit tests, 20 Playwright desktop and mobile tests, and validation of 9 paired exhibits and 4 packs.
+
+## Next Generation Foundation · 2026-12-03
+
+- Started from public commit 375ece3 on codex/next-generation-foundation in an isolated checkout. The latest tagged release and the three npm packages are 0.2.0.
+- Rebuilt the home around the existing GM-001 Lab, moved the custom-fixture Lab and optional artwork to on-demand chunks, and linked the existing builder through Studio. Browser tests exercise the Studio URL and the original builder route.
+- The Lab starts at 694 px on the 390 px viewport, down from 2771 px on the public homepage. On the 1440 px viewport it starts at 312 px, down from 2021 px. The initial JS file shrank from 448918 to 444398 bytes, or from 133871 to 132358 bytes under the same gzip command.
+- Checked layout at 375, 390, 768, 1024, 1440 and 1920 px. No horizontal overflow or JavaScript page errors in the homepage sweep. Desktop and mobile screenshots were inspected. Axe reported no violations in the selected WCAG rules on five routes at two viewport sizes.
+- Passed lint, TypeScript, production build, 32 unit tests, 20 Playwright desktop/mobile tests, and validation of 9 exhibit pairs and 4 packs. Installed the published CLI with the homepage npm command in an independent project and verified it reports 0.2.0.
+
+## Agent Diff first local slice · 2026-12-03
+
+- Added a strict fixture comparator to Core and a lazy-loaded Studio comparison route. The route supports local file selection, synchronized before/after inspection, next/previous difference, and export of a summary without event payloads.
+- Added deterministic checks for exact matches, unmatched event types, object key order, true relative reordering, invalid input and unrelated exhibit IDs. Browser tests exercised the bundled case, locally selected files, safe JSON summary, and an eventExists candidate that fails on the failing fixture and passes on corrected evidence.
+- Passed lint, TypeScript, production build, 36 unit tests, 24 desktop/mobile browser tests, and validation of 9 exhibit pairs and 4 packs. Axe found no violations in the selected WCAG rules on six routes across two sizes.
+
+## Next Generation ecosystem · 2026-12-03
+
+- Agent Diff can evaluate a single GlitchSpec contract against two fixtures and report individual assertion transitions. The CLI suggests receipt, count, error and ordering checks from paired evidence. The test suite checks that generated rules fail and pass on the expected sides.
+- Studio added local Gemini CLI snapshot and append-only journal import, drag and drop, event filtering and manual review. The OTLP JSON adapter supports GenAI and OpenInference tool spans and drops original identifiers and raw attributes.
+- Added a searchable developer portal, catalog registry, in-memory run history with export and clearing, and a synthetic Chaos Lab built on the existing evaluator. The automated checks cover all five fault scenarios and verify their fingerprints and paired outcomes.
+- The official MCP SDK client exercised the local stdio server. A Python wheel installed into a clean target directory passed the shared evaluator integration test. The VS Code VSIX installed into an isolated extensions directory. The editor commands still need an extension host run.
+- Local production build and validation of 9 exhibit pairs and 4 packs passed. All 28 Chromium desktop and mobile cases and 44 Vitest cases passed. The local benchmark detected regression and correction in all 9 paired cases. These results describe the fixtures and this machine.
+
+## Next Generation workflows and verification · 2026-12-03
+
+- Studio now supports editable local project files, undo and redo, timeline search and OTLP JSON review. Agent Diff filters event types and checks elapsed timing when both fixtures record timestamps. Locally assigned event numbers stay unpaired.
+- Validated a versioned registry manifest with nine exhibit bundles and four packs. The production build emits the manifest, nine static case pages with self-canonical links and a sitemap. Benchmark Lab runs the same nine checks as the CLI and reports 9/9 regression and correction pairs.
+- Expanded the synthetic Chaos Lab to 12 scenarios and checked their fixture verdicts and fingerprints. Re-ran the separate FastMCP example over real local stdio. Its recorded error was detected and the corrected handoff passed.
+- A clean consumer exercised the composite Action driver with exit codes 0, 1 and 2, valid JUnit files for both evaluated outcomes, and a count-only job summary. The npm audit registry reported zero production advisories in the checked lockfile.
+- Lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 Chromium tests on desktop and mobile passed. The local axe sweep found no violations in the selected rules, horizontal overflow or JavaScript exceptions across 20 page/viewport combinations.
+- The VS Code extension host registered all four commands. Its validation command produced zero diagnostics for a valid bundle and one for invalid evidence. Package icons and bundled dependency licenses are included in the VSIX build. Full dialog-based verification and import tests remain open.
+
+## Next Generation release candidate · 2026-12-03
+
+- Aligned the Core, Spec, CLI and MCP package versions and dependency pins to 0.3.0-rc.1. Generated the standalone registry schema and included it in the Spec package.
+- Ran a clean lockfile install, lint, strict TypeScript, 46 Vitest cases, the production build, catalog validation and 32 desktop/mobile Chromium cases on Windows with Node 26.
+- Inspected all four local npm archives and installed them together into an empty consumer directory. Verified the Core verdicts, a Spec subpath import, CLI registry and verification commands, and MCP requests from the official client over stdio. The candidate archives are local.
+
+## Next Generation candidate 0.3.0-rc.2 · 2026-12-04
+
+- Added editable count rules, event inspection, OTLP reconstruction and ACP v1 import. Generated local recordings with OpenAI Agents SDK 0.26.2 and LangGraph 1.2.25 with LangChain Core 1.6.6. The importers retain anonymous tool evidence without copying inputs, outputs, or model text.
+- The standalone AutoEvals 0.6.0 pilot returns output score 1 for both runs. The shared evaluator passes the recorded receipt and fails the missing receipt. This is a maintainer-run example.
+- Passed lint, TypeScript, 50 Vitest cases, the production build, validation of nine exhibit pairs and four packs, and 36 Chromium cases on desktop and mobile. The axe sweep covered 20 page and viewport combinations without violations in the selected rules, horizontal overflow, or page exceptions.
+- Inspected and installed candidate archives for Core, Spec, CLI and MCP in a clean Node 26 consumer. Verified both regression outcomes, the registry import, OpenAI span import, OTLP reconstruction and the MCP stdio request. The catalog benchmark also detects 9/9 pairs on Node 24.23.0.
+- Rebuilt and installed the final local VSIX and wheel. The Python SDK conformance test passed after installation. Validated the unpublished MCP Registry metadata against the official JSON schema and checked that it matches the npm package name, namespace and candidate version.
+
+## Final release staging
+
+- Opened draft PR #21 and started the hosted compatibility matrix. The first run passed Linux and Windows. The Intel macOS job exceeded Vitest's default per-test timeout while one CLI test launched seven Node processes. Split the checks into two tests and kept the individual subprocess limits.
+- A root build is tested separately from the historical GitHub Pages subpath. Desktop and mobile Chromium followed the legacy exhibit URL, retained its query and fragment, and found the new sitemap and static exhibit page. Page metadata follows the configured HTTPS site URL. Production retains the existing host until the migration is verified.
+
+- Added a keyboard-searchable exhibit and page index, compact mobile navigation, a revised application palette, and a readable benchmark table. Split catalog routes and search into on-demand chunks. The initial gzip JS bundle fell from 138.59 kB in RC2 to 133.60 kB in the production preview.
+- The Lab now exports a count-only JSON summary alongside the detailed local report. Browser tests verify that it contains only fixed fields and numbered assertion outcomes.
+- The visual sweep covered 16 routes at six widths. Axe checked 32 desktop/mobile combinations using selected WCAG rules. Six focused desktop/mobile tests verified search navigation, schema download and real reports.
+
+- The Python 0.3.0 distribution now includes both license files and a manually dispatched Trusted Publisher workflow with isolated upload permissions. A locally built wheel and its source archive passed inspection. The installed wheel passed the shared-evaluator test on Python 3.12. The hosted matrix covers the supported floor and two newer Python versions.
+- Staged stable npm workspace versions and kept the production domain on its current configuration during DNS preparation. The draft's layout and routing check passed on Linux, Windows, and macOS before version staging.
+
+- The stable staging commit passed [all six hosted jobs](https://github.com/fulminegit/glitchmuseum/actions/runs/47228115453), including Linux, Windows, macOS, and Python 3.10, 3.12 and 3.14. A fresh consumer installed the four inspected npm archives and verified Core, Spec, CLI and MCP stdio on Node 24 and 26. The CLI returned 0 for corrected evidence and 1 for the regression. The production dependency audit reported zero known vulnerabilities at the time of the check.
+
+- Published Core, Spec, CLI and MCP 0.3.0 to npm in dependency order. The four registry archive integrity values match the inspected archives. A new consumer verified all four packages on Node 24 and 26 after installing from the public registry and repeating the lockfile install. The desktop and mobile production preview passed 38 browser checks. The two root-only cases ran separately in the hosted Linux job.
+
+- Installed the VSIX in an isolated VS Code profile. The editor's file dialogs selected a contract and two fixtures, then opened reports with 3/3 and 0/3 checks passed. The import dialog validated the exhibit ID and produced an editable observed fixture from OTLP JSON. Checked invalid data, cancellation, and built-in exhibit selection through the editor.
+
+- Google and Cloudflare resolved the new GitHub Pages DNS records. GitHub accepted the verified custom domain and approved its certificate for both hostnames. A live request verified HTTPS for [glitchmuseum.eu](https://glitchmuseum.eu/), the redirect from www, and the historical GitHub Pages URL.
+
+- A Linux runner stalled during the browser and OS dependencies installation. Both workflows now use the Chrome distribution installed on GitHub's Ubuntu runners and run the existing Playwright suite with a bounded job duration.
+
+## Default branch protection
+
+- Enabled the [Protect main ruleset](https://github.com/fulminegit/glitchmuseum/rules/28709007) on the public repository. GitHub reports that `main` is protected. The ruleset blocks branch deletion and force pushes, requires a pull request and checks the current base against all six GitHub Actions CI jobs. Required approvals are set to zero for the single-maintainer workflow.
+- Verified that the v0.3.0 tag points to the release commit and contains a single root Action definition. The composite Action uses the pinned v0.3.0 CLI and the published release matrix verified its execution.
+
+## Timeline keyboard reordering
+
+- Reviewed PR #19 with both original commits. The accessible names start with the visible button text and include the event position. Resolved the Builder conflict while retaining timeline filtering and evidence inspection from main. The browser test covers reordering in both directions, focus at the boundaries, and a keyboard move while the timeline is filtered.

@@ -1,0 +1,2 @@
+{"object":"trace","id":"trace_cccbf0c5b8be4bc39c4cb479d0ba6385","workflow_name":"Offline fixture","group_id":null,"metadata":null}
+{"object":"trace.span","id":"span_8ed84c2118644e26beaecf42","trace_id":"trace_cccbf0c5b8be4bc39c4cb479d0ba6385","parent_id":null,"started_at":"2026-12-03T22:50:25.053870+00:00","ended_at":"2026-12-03T22:50:25.053870+00:00","span_data":{"type":"function","name":"fixture-tool","input":"fixture-input","output":null,"mcp_data":null},"error":{"message":"fixture-error","data":{"example":true}}}
