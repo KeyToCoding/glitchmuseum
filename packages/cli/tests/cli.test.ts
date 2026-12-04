@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -23,16 +29,60 @@ afterAll(() => {
 });
 
 describe("CLI entry point", () => {
-  it("reports all three exit codes and machine-readable data", () => {
+  it("returns the three verification exit codes", () => {
     const result = cli("verify", "GM-001", "--fixture", "failing", "--json");
     expect(result.status).toBe(1);
     expect(JSON.parse(result.stdout).counts.failed).toBe(3);
     expect(cli("verify", "GM-001", "--fixture", "corrected").status).toBe(0);
     expect(cli("verify", "GM-001", "--fixture", "unknown").status).toBe(2);
     expect(cli("verify", "GM-001", "--observed", "").status).toBe(2);
-    expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(8);
+  });
+
+  it("reports the catalog, help, and installed version", () => {
+    expect(JSON.parse(cli("list", "--json").stdout)).toHaveLength(9);
     expect(cli("--help").stdout).toContain("--observed");
-    expect(cli("--version").stdout.trim()).toBe("0.1.0");
+    const { version } = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    );
+    expect(cli("--version").stdout.trim()).toBe(version);
+  });
+
+  it("imports a local Gemini journal into an observed fixture", () => {
+    writeFileSync(
+      join(root, "gemini.jsonl"),
+      [
+        JSON.stringify({ sessionId: "private-session" }),
+        JSON.stringify({
+          type: "gemini",
+          id: "private-message",
+          toolCalls: [
+            { id: "private-tool", name: "private-name", status: "success" },
+          ],
+        }),
+      ].join("\n"),
+    );
+    const result = cli("import-trace", "gemini-cli", "gemini.jsonl", "GM-001");
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toContain("private-");
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      mode: "observed",
+      exhibitId: "GM-001",
+      events: [{ type: "tool_called" }, { type: "tool_result" }],
+    });
+  });
+  it("explains where a missing observed file is resolved", () => {
+    const result = cli(
+      "verify",
+      "GM-001",
+      "--observed",
+      "./missing.json",
+      "--json",
+    );
+    expect(result.status).toBe(2);
+    expect(JSON.parse(result.stderr)).toEqual({
+      error: 'Cannot find "./missing.json" in the current working directory.',
+    });
+    expect(cli("--help").stdout).toContain("--observed ./observed.json");
   });
 
   it("round-trips an exported exhibit and evaluates observed evidence", () => {

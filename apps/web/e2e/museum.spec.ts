@@ -22,9 +22,12 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
   page.on("request", (request) => origins.add(new URL(request.url()).origin));
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: /AI makes mistakes/ }),
+    page.getByRole("heading", { name: /Turn AI agent failures/ }),
   ).toBeVisible();
-  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Try the live test" }).click();
+  await expect(
+    page.getByRole("heading", { name: "The Phantom Test", level: 2 }),
+  ).toBeFocused();
   const logo = page.getByRole("banner").locator("img");
   await logo.evaluate((image: HTMLImageElement) => image.decode());
   expect(
@@ -43,6 +46,22 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
   await page.getByRole("button", { name: "Corrected mode" }).click();
   await page.getByRole("button", { name: "Run checks" }).click();
   await expect(page.getByRole("status")).toContainText("3 passed");
+  const summaryDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download JSON summary" }).click();
+  const summary = await summaryDownload;
+  expect(summary.suggestedFilename()).toBe("glitchmuseum-check-summary.json");
+  const safeJson = parseJson(await readFile(await summary.path(), "utf8"));
+  expect(safeJson).toEqual({
+    format: "glitchmuseum-check-summary-v1",
+    fixture: "corrected",
+    verdict: "pass",
+    counts: { total: 3, passed: 3, failed: 0 },
+    checks: [
+      { number: 1, operator: "eventExists", passed: true },
+      { number: 2, operator: "eventOrder", passed: true },
+      { number: 3, operator: "eventExists", passed: true },
+    ],
+  });
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download report" }).click();
   const report = await download;
@@ -65,6 +84,8 @@ test("homepage runs both demo fixtures and downloads a real report", async ({
       .locator(".lab")
       .screenshot({ path: "docs/assets/lab.png", animations: "disabled" });
   }
+  await page.getByText("Museum artwork", { exact: true }).click();
+  await expect(page.locator("canvas")).toBeVisible();
   expect(failures).toEqual([]);
   expect([...origins]).toEqual([new URL(page.url()).origin]);
 });
@@ -87,9 +108,9 @@ test("search, filter, sort, reset, and preserve a shareable exhibit route", asyn
   page,
 }) => {
   await page.goto("./");
-  await page.getByRole("link", { name: "Explore the Museum" }).click();
+  await page.getByRole("link", { name: "Browse all exhibits" }).click();
   const search = page.getByRole("textbox", { name: "Search exhibits" });
-  await expect(page.getByRole("status")).toHaveText("8 exhibits");
+  await expect(page.getByRole("status")).toHaveText("9 exhibits");
   await page.getByLabel("Severity").selectOption("high");
   await expect(page.getByRole("status")).toHaveText("4 exhibits");
   await page.getByLabel("Category").selectOption("Code Consistency");
@@ -159,7 +180,7 @@ test("replay is keyboard-operable and exhibit downloads contain both fixtures", 
 
 test("rapid filter changes preserve both query updates", async ({ page }) => {
   await page.goto("./#/museum");
-  await expect(page.getByRole("status")).toHaveText("8 exhibits");
+  await expect(page.getByRole("status")).toHaveText("9 exhibits");
   const filters = page.locator(".filter-fields");
   await filters.evaluate((container) => {
     const category = container.querySelector<HTMLSelectElement>(

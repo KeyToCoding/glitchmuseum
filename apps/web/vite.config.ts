@@ -7,6 +7,20 @@ import { defineConfig } from "vite";
 import type { HtmlTagDescriptor } from "vite";
 
 const require = createRequire(import.meta.url);
+const configuredSite = process.env.VITE_SITE_URL;
+const site = configuredSite ? new URL(configuredSite) : undefined;
+if (site) {
+  if (
+    site.protocol !== "https:" ||
+    site.username ||
+    site.password ||
+    site.search ||
+    site.hash
+  )
+    throw new Error("VITE_SITE_URL must be an HTTPS site root.");
+  if (!site.pathname.endsWith("/")) site.pathname += "/";
+}
+
 const notices = {
   "@fontsource-variable/inter": "LICENSE",
   "@fontsource-variable/space-grotesk": "LICENSE",
@@ -42,19 +56,26 @@ export default defineConfig({
             injectTo: "head-prepend",
           },
         ];
-        if (process.env.VITE_SITE_URL) {
-          const site = new URL(process.env.VITE_SITE_URL);
-          if (
-            site.protocol !== "https:" ||
-            site.username ||
-            site.password ||
-            site.search ||
-            site.hash
-          )
-            throw new Error("VITE_SITE_URL must be an HTTPS site root.");
-          if (!site.pathname.endsWith("/")) site.pathname += "/";
+        if (site) {
           const card = new URL("social-preview.png", site).href;
+          const software = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "GlitchMuseum",
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web, Windows, macOS, Linux",
+            url: site.href,
+            description:
+              "Compare recorded agent evidence and verify it against regression contracts.",
+            offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+          };
           tags.push(
+            { tag: "link", attrs: { rel: "canonical", href: site.href } },
+            {
+              tag: "script",
+              attrs: { type: "application/ld+json" },
+              children: JSON.stringify(software).replaceAll("<", "\\u003c"),
+            },
             { tag: "meta", attrs: { property: "og:url", content: site.href } },
             { tag: "meta", attrs: { property: "og:image", content: card } },
             {
@@ -62,7 +83,7 @@ export default defineConfig({
               attrs: {
                 property: "og:image:alt",
                 content:
-                  "GlitchMuseum. Every AI mistake deserves a regression test.",
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
               },
             },
             {
@@ -70,11 +91,24 @@ export default defineConfig({
               attrs: { name: "twitter:card", content: "summary_large_image" },
             },
             { tag: "meta", attrs: { name: "twitter:image", content: card } },
+            {
+              tag: "meta",
+              attrs: {
+                name: "twitter:image:alt",
+                content:
+                  "GlitchMuseum shows a failed regression check from recorded evidence.",
+              },
+            },
           );
         }
         return tags;
       },
-      generateBundle() {
+      async generateBundle() {
+        const { buildCatalogAssets } =
+          await import("../../scripts/catalog-assets.mjs");
+        for (const asset of await buildCatalogAssets(site)) {
+          this.emitFile({ type: "asset", ...asset });
+        }
         const licenses = Object.entries(notices).map(([name, file]) => {
           const license = require.resolve
             .paths(name)

@@ -50,6 +50,10 @@ const observed: Fixture = {
   events,
   finalState,
 };
-const report = runAssertions(contract, observed);
-process.stdout.write(reportJson(report));
-process.exitCode = report.status === "pass" ? 0 : 1;
+if (process.argv.includes("--emit-observed")) {
+  process.stdout.write(JSON.stringify(observed) + "\n");
+} else {
+  const report = runAssertions(contract, observed);
+  process.stdout.write(reportJson(report));
+  process.exitCode = report.status === "pass" ? 0 : 1;
+}

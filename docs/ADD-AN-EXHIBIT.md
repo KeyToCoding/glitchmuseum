@@ -19,3 +19,5 @@ npm test
 ```
 
 Replace `GM-900` with the assigned ID. Expect the failing command to return 1, with the specific result you intended. The corrected command should return 0. Review the diff, including the regenerated fingerprint. Describe the provenance, the failing assertion IDs, and the commands you ran in your pull request. [Contribution guide](../CONTRIBUTING.md)
+
+The visual builder can author the paired timelines and download the catalog files. Review each export and complete the source, license and author credit. [Builder guide](TRACE-TO-TEST.md)

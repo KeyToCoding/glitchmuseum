@@ -26,6 +26,7 @@ const expected = [
   ["scope-allowlist", "release-protected"],
   ["required-evidence", "delivery-coverage"],
   ["declared-dependency"],
+  ["decode-first"],
 ];
 
 function read(path: string): unknown {

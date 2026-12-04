@@ -1,7 +1,7 @@
 import { copyFile } from "node:fs/promises";
 
 const workspace = process.argv[2];
-if (!["core", "cli", "spec"].includes(workspace))
+if (!["core", "cli", "spec", "mcp-server"].includes(workspace))
   throw new Error("Unknown package workspace.");
 for (const name of ["LICENSE", "NOTICE"]) {
   await copyFile(

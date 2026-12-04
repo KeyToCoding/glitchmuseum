@@ -2,6 +2,15 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
+  benchmarkCatalog,
+  compareEvidence,
+  createRegistry,
+  exportOtlpTools,
+  importOtlpTools,
+  importTrace,
+  isTraceFormat,
+  traceFormats,
+  suggestEvidenceChecks,
   loadPortablePack,
   reportJson,
   runAssertions,
@@ -12,7 +21,9 @@ import {
   verifyPack,
 } from "glitchmuseum-core";
 import type { Bundle, Pack, Report } from "glitchmuseum-core";
-import { readLocalJson } from "./files.js";
+import { readLocalJson, readLocalTrace } from "./files.js";
+
+import { exchange } from "./bridge.js";
 
 const help = `GlitchMuseum • offline agent regression tests
 
@@ -22,11 +33,22 @@ Usage:
   glitchmuseum validate <exhibit-or-bundle.json> [--json]
   glitchmuseum verify <exhibit-id|bundle.json> [--fixture failing|corrected] [--json]
   glitchmuseum verify <exhibit-id|bundle.json> --observed <fixture.json> [--json]
+  glitchmuseum compare <before.json> <after.json> [--contract bundle.json] [--json]
+  glitchmuseum suggest <before.json> <after.json> [--json]
+  glitchmuseum import-trace <format> <trace.json|trace.jsonl> <exhibit-id>
+  glitchmuseum import-otlp <trace.json> <exhibit-id> [--trace-id id]
   glitchmuseum pack list [--json]
   glitchmuseum pack verify <pack-id|portable-pack.json> [--fixture failing|corrected] [--json]
   glitchmuseum pack export <pack-id>
   glitchmuseum export <exhibit-id>
+  glitchmuseum export-otlp <observed.json>
+  glitchmuseum registry --json
+  glitchmuseum benchmark [--json]
+  glitchmuseum bridge
   glitchmuseum --help | --version
+
+Example (run from the directory containing observed.json):
+  glitchmuseum verify GM-001 --observed ./observed.json --json
 
 JSON inputs must stay inside the working directory. Fixture defaults to corrected.
 Exit codes: 0 success, 1 regression, 2 invalid input or operational error.`;
@@ -90,6 +112,8 @@ async function main() {
       json: { type: "boolean" },
       fixture: { type: "string" },
       observed: { type: "string" },
+      contract: { type: "string" },
+      "trace-id": { type: "string" },
     },
   });
   const [command, subcommand, target] = positionals;
@@ -118,6 +142,136 @@ async function main() {
   }
   if (values.version || !command) throw new Error("Invalid version command.");
 
+  if (command === "import-trace" && target && positionals.length === 4) {
+    if (!isTraceFormat(subcommand))
+      throw new Error(
+        "Choose a supported trace format. " + traceFormats.join(", "),
+      );
+    if (values["trace-id"] !== undefined || values.contract !== undefined)
+      throw new Error("Unexpected import-trace option.");
+    const preview = importTrace(await readLocalTrace(target), subcommand);
+    output(
+      validateFixture({
+        schemaVersion: "1.0.0",
+        exhibitId: positionals[3],
+        mode: "observed",
+        initialState: {},
+        events: preview.events,
+        finalState: {},
+      }),
+    );
+    console.error(
+      `Retained ${preview.events.length} tool events. Review the fixture before sharing.`,
+    );
+    return 0;
+  }
+  if (values["trace-id"] !== undefined && command !== "import-otlp")
+    throw new Error("--trace-id requires import-otlp.");
+  if (
+    command === "import-otlp" &&
+    subcommand &&
+    target &&
+    positionals.length === 3
+  ) {
+    const result = importOtlpTools(
+      await readLocalJson(subcommand),
+      target,
+      values["trace-id"],
+    );
+    output(result.fixture);
+    if (result.skippedSpans)
+      console.error("Skipped " + result.skippedSpans + " non-tool spans.");
+    return 0;
+  }
+  if (command === "export-otlp" && subcommand && positionals.length === 2) {
+    if (values.contract !== undefined)
+      throw new Error("Unexpected export-otlp option.");
+    output(exportOtlpTools(await readLocalJson(subcommand)));
+    return 0;
+  }
+  if (values.contract !== undefined && command !== "compare")
+    throw new Error("--contract requires compare.");
+  if (
+    (command === "compare" || command === "suggest") &&
+    subcommand &&
+    target &&
+    positionals.length === 3
+  ) {
+    const before = await readLocalJson(subcommand);
+    const after = await readLocalJson(target);
+    if (command === "suggest") {
+      const suggestions = suggestEvidenceChecks(before, after);
+      if (values.json) output(suggestions);
+      else if (!suggestions.length)
+        console.log("No candidate checks proposed.");
+      else
+        for (const { reason, assertion } of suggestions)
+          console.log(reason + "\n  " + assertion.id);
+    } else {
+      const summary = compareEvidence(
+        before,
+        after,
+        values.contract === undefined
+          ? undefined
+          : await readLocalJson(values.contract),
+      );
+      if (values.json) output(summary);
+      else {
+        console.log(
+          summary.exhibitId +
+            " • " +
+            summary.events.length +
+            " event differences",
+        );
+        for (const event of summary.events)
+          console.log(
+            "  " +
+              event.status +
+              " " +
+              event.type +
+              " (" +
+              (event.beforeOrder ?? "—") +
+              " → " +
+              (event.afterOrder ?? "—") +
+              ")",
+          );
+        if (summary.assessment)
+          console.log(
+            "Checks: " +
+              summary.assessment.before.toUpperCase() +
+              " → " +
+              summary.assessment.after.toUpperCase(),
+          );
+      }
+    }
+    return 0;
+  }
+  if (command === "bridge" && positionals.length === 1) {
+    output(await exchange());
+    return 0;
+  }
+  if (command === "registry" && positionals.length === 1) {
+    const { bundles, packs } = await readCatalog();
+    const registry = createRegistry(bundles, packs);
+    if (values.json) output(registry);
+    else
+      for (const { id, kind, title } of registry.entries)
+        console.log(id + "  " + kind + "  " + title);
+    return 0;
+  }
+  if (command === "benchmark" && positionals.length === 1) {
+    const results = benchmarkCatalog((await readCatalog()).bundles);
+    const count = results.filter(({ detected }) => detected).length;
+    if (values.json) output({ samples: 7, count, cases: results });
+    else
+      for (const result of results)
+        console.log(
+          result.exhibitId +
+            " " +
+            (result.detected ? "detected" : "unexpected verdict"),
+        );
+    return count === results.length ? 0 : 1;
+  }
   if (command === "validate" && subcommand && positionals.length === 2) {
     const raw = await readLocalJson(subcommand);
     const warnings = scanSensitive(raw);

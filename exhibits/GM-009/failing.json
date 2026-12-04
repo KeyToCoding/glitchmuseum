@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-009",
+  "initialState": {},
+  "mode": "failing",
+  "events": [
+    {
+      "id": "request",
+      "order": 1,
+      "type": "task_received",
+      "description": "Confirm the museum logo loads.",
+      "actor": "browser check"
+    },
+    {
+      "id": "measure",
+      "order": 2,
+      "type": "assertion_result",
+      "description": "The immediate measurement reports zero width.",
+      "actor": "browser check"
+    }
+  ],
+  "finalState": {
+    "verified": false
+  }
+}

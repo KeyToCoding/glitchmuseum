@@ -24,6 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
         env:
+          VITE_GM_ACTION_SHA: ${{ vars.GLITCHMUSEUM_ACTION_SHA }}
           VITE_GITHUB_REPOSITORY: ${{ github.repository }}
           VITE_SITE_URL: ${{ vars.GLITCHMUSEUM_SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
       - run: npm run validate:exhibits
@@ -50,6 +51,7 @@ jobs:
   verify:
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -61,7 +63,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
           GLITCHMUSEUM_PUBLIC_URL: ${{ needs.deploy.outputs.site }}
+          PLAYWRIGHT_CHANNEL: chrome

@@ -1,0 +1,11 @@
+GlitchMuseum
+Copyright GlitchMuseum contributors
+
+The software and JSON Schema files are distributed under Apache License 2.0.
+Original exhibits, fixtures, and public documentation are licensed under
+Creative Commons Attribution 4.0 unless a file states otherwise.
+https://creativecommons.org/licenses/by/4.0/
+
+The browser distribution includes Inter, Space Grotesk, and JetBrains Mono.
+Their SIL Open Font License notices are included in third-party-licenses.txt.
+npm dependencies retain their respective licenses and notices.

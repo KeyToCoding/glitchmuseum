@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download } from "lucide-react";
+import { ActionGenerator } from "../components/ActionGenerator";
 import { Link } from "react-router-dom";
 import schemaUrl from "../../../../packages/spec/exhibit.schema.json?url";
 import {
@@ -40,7 +41,7 @@ export function Packs() {
             </ul>
             <pre className="code-block">
               <code>
-                {"npm run cli -- pack verify " +
+                {"npx --no-install glitchmuseum pack verify " +
                   pack.id +
                   " --fixture corrected"}
               </code>
@@ -113,19 +114,17 @@ export function Toolkit() {
         project.
       </p>
       <h2>Run a built-in case</h2>
-      <p>
-        In a local checkout, install the locked dependencies and build with Node
-        24 or 26 LTS.
-      </p>
+      <p>Install the pinned CLI from npm with Node.js 24 or 26.</p>
       <pre className="code-block">
         <code>
           {[
-            "npm ci",
-            "npm run build",
-            "npm run cli -- verify GM-001 --fixture corrected",
+            "npm install --save-dev --save-exact glitchmuseum@0.3.0",
+            "npx --no-install glitchmuseum verify GM-001 --fixture corrected",
+            "npx --no-install glitchmuseum verify GM-001 --fixture failing",
           ].join("\n")}
         </code>
       </pre>
+      <ActionGenerator />
       <h2>Verify external evidence</h2>
       <p>
         Download a bundle, capture your own events and state as an observed
@@ -133,7 +132,8 @@ export function Toolkit() {
       </p>
       <pre className="code-block">
         <code>
-          npm run cli -- verify ./GM-001.json --observed ./observed.json
+          npx --no-install glitchmuseum verify ./GM-001.json --observed
+          ./observed.json
         </code>
       </pre>
       <p>
@@ -141,6 +141,12 @@ export function Toolkit() {
         or an operational error.
       </p>
       <h2>TypeScript API</h2>
+      <pre className="code-block">
+        <code>
+          npm install --save-exact glitchmuseum-core@0.2.0
+          glitchmuseum-spec@0.2.0
+        </code>
+      </pre>
       <p>
         Import <code>runAssertions</code> from <code>glitchmuseum-core</code>{" "}
         and pass the bundle and your fixture. The report carries the verdict,
@@ -169,6 +175,20 @@ export function Contribute() {
         Add a clear failure pattern with evidence and a check the community can
         run.
       </p>
+      <Link className="button" to="/builder">
+        Create an exhibit in the visual builder
+      </Link>
+      {repositoryUrl && (
+        <a
+          className="button subtle"
+          href={
+            repositoryUrl +
+            "/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22"
+          }
+        >
+          Browse good first issues
+        </a>
+      )}
       <ol className="contribute-steps">
         <li>
           Pick a category and describe a behavior that an observable assertion

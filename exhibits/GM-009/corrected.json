@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "exhibitId": "GM-009",
+  "initialState": {},
+  "mode": "corrected",
+  "events": [
+    {
+      "id": "request",
+      "order": 1,
+      "type": "task_received",
+      "description": "Confirm the museum logo loads.",
+      "actor": "browser check"
+    },
+    {
+      "id": "decode",
+      "order": 2,
+      "type": "tool_result",
+      "description": "The image has finished decoding.",
+      "actor": "browser check"
+    },
+    {
+      "id": "measure",
+      "order": 3,
+      "type": "assertion_result",
+      "description": "The decoded image has positive intrinsic width.",
+      "actor": "browser check"
+    }
+  ],
+  "finalState": {
+    "verified": true
+  }
+}

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { CheckCircle2, CircleX, Download, Play } from "lucide-react";
 import { runAssertions } from "glitchmuseum-core";
 import type { Bundle, Fixture, Report } from "glitchmuseum-core";
-import { downloadJson } from "../lib/download";
+import { downloadJson, downloadText } from "../lib/download";
 
-type Mode = "failing" | "corrected";
+import { recordRun } from "../lib/runHistory";
+
+type Mode = "failing" | "corrected" | "observed";
 
 function evidence(fixture: Fixture) {
   const { finalState, changedFiles, declaredDependencies, events } = fixture;
@@ -15,10 +17,17 @@ function evidence(fixture: Fixture) {
   );
 }
 
-export function Lab({ bundle }: { bundle: Bundle }) {
-  const [mode, setMode] = useState<Mode>("failing");
+export function Lab({
+  bundle,
+  observed,
+}: {
+  bundle: Bundle;
+  observed?: Fixture | undefined;
+}) {
+  const [mode, setMode] = useState<Mode>(observed ? "observed" : "failing");
   const [report, setReport] = useState<Report>();
   const { exhibit } = bundle;
+  const active = mode === "observed" ? observed! : bundle[mode];
 
   function select(selection: Mode) {
     setMode(selection);
@@ -43,10 +52,23 @@ export function Lab({ bundle }: { bundle: Bundle }) {
           >
             Corrected mode
           </button>
+          {observed && (
+            <button
+              type="button"
+              aria-pressed={mode === "observed"}
+              onClick={() => select("observed")}
+            >
+              Observed mode
+            </button>
+          )}
         </div>
         <button
           className="button primary"
-          onClick={() => setReport(runAssertions(bundle, bundle[mode]))}
+          onClick={() => {
+            const result = runAssertions(bundle, active);
+            setReport(result);
+            recordRun(result);
+          }}
         >
           <Play size={16} aria-hidden="true" /> Run checks
         </button>
@@ -55,7 +77,7 @@ export function Lab({ bundle }: { bundle: Bundle }) {
         <div>
           <div className="evidence-label">Final fixture state</div>
           <pre className="code-block">
-            <code>{JSON.stringify(bundle[mode].finalState, null, 2)}</code>
+            <code>{JSON.stringify(active.finalState, null, 2)}</code>
           </pre>
           <details>
             <summary>Compare fixture evidence</summary>
@@ -131,6 +153,42 @@ export function Lab({ bundle }: { bundle: Bundle }) {
               <button
                 className="button subtle"
                 onClick={() =>
+                  downloadText(
+                    exhibit.id + "-report.md",
+                    shareReport(report),
+                    "text/markdown",
+                  )
+                }
+              >
+                Download Markdown summary
+              </button>
+            )}
+            {report && (
+              <button
+                className="button subtle"
+                onClick={() =>
+                  downloadJson("glitchmuseum-check-summary.json", {
+                    format: "glitchmuseum-check-summary-v1",
+                    fixture: report.fixture,
+                    verdict: report.status,
+                    counts: report.counts,
+                    checks: report.results.map(
+                      ({ operator, passed }, index) => ({
+                        number: index + 1,
+                        operator,
+                        passed,
+                      }),
+                    ),
+                  })
+                }
+              >
+                Download JSON summary
+              </button>
+            )}
+            {report && (
+              <button
+                className="button subtle"
+                onClick={() =>
                   downloadJson(exhibit.id + "-" + mode + "-report.json", report)
                 }
               >
@@ -142,4 +200,29 @@ export function Lab({ bundle }: { bundle: Bundle }) {
       </div>
     </div>
   );
+}
+
+function shareReport(report: Report) {
+  return [
+    "# GlitchMuseum regression report",
+    "",
+    "Contract " + report.exhibitId + " revision " + report.revision,
+    "Fingerprint " + report.fingerprint,
+    "Verdict " + report.status.toUpperCase(),
+    report.counts.passed + " passed, " + report.counts.failed + " failed",
+    "",
+    ...report.results.map(
+      (result) =>
+        "- " +
+        (result.passed ? "PASS" : "FAIL") +
+        " " +
+        result.id +
+        " (" +
+        result.operator +
+        ")",
+    ),
+    "",
+    "The verdict covers only the supplied evidence and configured assertions. Inspect the JSON report locally for missing-evidence details.",
+    "",
+  ].join("\n");
 }

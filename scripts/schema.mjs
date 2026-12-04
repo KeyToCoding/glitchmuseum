@@ -6,6 +6,7 @@ import {
   bundleSchema,
   packSchema,
   portablePackSchema,
+  registrySchema,
 } from "glitchmuseum-core";
 
 export async function checkSchemas(write = false) {
@@ -15,6 +16,7 @@ export async function checkSchemas(write = false) {
     bundle: bundleSchema,
     pack: packSchema,
     "portable-pack": portablePackSchema,
+    registry: registrySchema,
   };
 
   for (const [name, schema] of Object.entries(schemas)) {

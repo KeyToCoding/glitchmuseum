@@ -1,0 +1,22 @@
+import json
+from pathlib import Path
+import unittest
+
+from glitchmuseum import GlitchMuseum
+
+
+class TestSharedEvaluator(unittest.TestCase):
+    def test_validate_verify_compare(self):
+        root = Path(__file__).resolve().parents[3]
+        engine = GlitchMuseum(root / "packages" / "cli" / "dist" / "index.js")
+        fixture_root = root / "exhibits" / "GM-001"
+        def data(name):
+            return json.loads((fixture_root / (name + ".json")).read_text(encoding="utf-8"))
+        before, after = data("failing"), data("corrected")
+        bundle = {"exhibit": data("exhibit"), "failing": before, "corrected": after}
+        self.assertTrue(engine.validate(bundle)["valid"])
+        self.assertEqual(engine.verify(bundle, before)["status"], "fail")
+        self.assertEqual(engine.verify(bundle, after)["status"], "pass")
+        self.assertEqual(engine.compare(before, after, bundle=bundle)["assessment"]["after"], "pass")
+        with self.assertRaises(ValueError):
+            engine.verify(bundle, {})

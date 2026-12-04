@@ -1,10 +1,23 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## v0.3.0
 
-- Added GlitchSpec 1.0.0, exportable JSON Schemas, deterministic assertion reports, and SHA-256 fingerprints.
-- Added eight synthetic exhibits, paired fixtures, and four portable Glitch Packs.
-- Added the static museum, an evidence replay, and the Failure-to-Fix Lab.
-- Added the local CLI, TypeScript API, and regression integration examples.
-- Added direct Lab bundle downloads, first-contribution guides, and a browser smoke test for Pages deployments.
-- Fixed production font loading, improved keyboard access to evidence, and tightened validation of direct API inputs.
+- Added local trace import, evidence review, portable Studio projects, and paired comparisons against one GlitchSpec contract.
+- Expanded the Museum with searchable evidence, static exhibit pages, fixture registry, and a reproducible benchmark.
+- Added deterministic MCP fault fixtures and a read-only stdio server. The VS Code extension and Python SDK use the same evaluator as the CLI.
+- Added anonymous JSON summaries, JUnit output for CI, and local session history.
+- Added keyboard search, mobile navigation improvements, and root domain compatibility for legacy exhibit links.
+
+Existing GlitchSpec 1.0.0 contracts and evidence work with the same CLI commands. See the [migration guide](docs/MIGRATE-0.3.md) and [release notes](docs/RELEASE-v0.3.0.md).
+
+## v0.2.0
+
+- Added the local Builder, Codex and Claude Code trace imports, the reusable GitHub Action, and evidence producers for TypeScript, Python, and FastMCP.
+
+[Full v0.2.0 notes](docs/RELEASE-v0.2.0.md)
+
+## v0.1.0
+
+- Released the Museum, GlitchSpec, portable fixtures and packs, and the offline regression CLI.
+
+[Full v0.1.0 notes](docs/RELEASE-v0.1.0.md)

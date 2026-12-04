@@ -2,25 +2,30 @@
 
 # GlitchMuseum
 
-**Every AI mistake deserves a regression test.**
-
 GlitchMuseum is an open-source museum and reliability toolkit that turns AI agent failures into portable regression tests. Explore a case, replay its evidence, run its paired fixtures, and reuse the same checks against evidence from your own project.
 
-![GlitchMuseum homepage with the fragmented museum sculpture and collection](docs/assets/home-desktop.png)
+![GlitchMuseum homepage showing a local regression verdict](docs/assets/home-desktop.png)
 
 ## Quick start
 
-[Open the live museum](https://fulminegit.github.io/glitchmuseum/) · [Try the Failure-to-Fix Lab](https://fulminegit.github.io/glitchmuseum/#/lab) · [Download v0.1.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.1.0)
+[Open the live museum](https://glitchmuseum.eu/) · [Try the Failure-to-Fix Lab](https://glitchmuseum.eu/#/lab) · [Integration kit](docs/INTEGRATION-KIT.md) · [Download v0.3.0](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
 
-For the CLI and API, download the three `.tgz` files from the release into an empty directory. With Node.js 24 or 26 installed, run:
+Install the CLI in an empty directory with Node.js 24 or 26.
 
 ```sh
 npm init -y
-npm install --save-exact ./glitchmuseum-core-0.1.0.tgz ./glitchmuseum-spec-0.1.0.tgz ./glitchmuseum-0.1.0.tgz
+npm install --save-dev --save-exact glitchmuseum@0.3.0
 npx --no-install glitchmuseum verify GM-001 --fixture corrected
+npx --no-install glitchmuseum verify GM-001 --fixture failing
 ```
 
-Change `corrected` to `failing` to see the CLI return exit code 1.
+The first run passes all three rules. The second reports missing test evidence and exits 1. See the [integration kit](docs/INTEGRATION-KIT.md) to check evidence emitted by your own project.
+
+For the TypeScript API and JSON schemas, install the pinned npm packages.
+
+```sh
+npm install --save-exact glitchmuseum-core@0.3.0 glitchmuseum-spec@0.3.0
+```
 
 ### Run the website locally
 
@@ -62,7 +67,7 @@ process.stdout.write(reportJson(report));
 process.exitCode = report.status === "pass" ? 0 : 1;
 ```
 
-Follow the [first regression tutorial](docs/FIRST-REGRESSION.md) for a complete consumer, tarball installation, and a deliberate CI failure. The [CI example](examples/ci-integration/) exercises evidence generated in the consumer.
+Follow the [first regression tutorial](docs/FIRST-REGRESSION.md) for a complete consumer and a deliberate CI failure. The [CI example](examples/ci-integration/) exercises evidence generated in the consumer.
 
 ## GlitchSpec and Glitch Packs
 
@@ -84,8 +89,23 @@ Glitch Packs group reusable contracts and fixtures for Completion Integrity, Too
 
 Start with the [contribution guide](CONTRIBUTING.md) or the [step-by-step exhibit guide](docs/ADD-AN-EXHIBIT.md). Review the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md) before sharing traces.
 
+Browse [unassigned good first issues](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) for a scoped first contribution or [help wanted issues](https://github.com/fulminegit/glitchmuseum/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+no%3Aassignee) for examples and compatibility work. Check the issue for existing pull requests and ask if the scope is unclear.
+
 ## Scope and licenses
 
 The first eight exhibits are synthetic. Verdicts apply to supplied evidence, and a passing corrected fixture demonstrates satisfaction of the declared assertions. The evaluator has no model inference, shell execution, or agent sandbox. It needs no account or API key. Trace authors must remove sensitive data and verify permission before publication.
 
 Software and schemas use the [Apache License 2.0](LICENSE). Original exhibits, fixtures, and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [NOTICE](NOTICE) for scope and third-party notices.
+
+## Author and run your own regression
+
+Open Studio to [import and review a local trace](docs/TRACE-TO-TEST.md)
+and edit its contract. [Evaluate it in GitHub Actions](docs/GITHUB-ACTION.md)
+or adapt the [FastMCP example](examples/mcp/).
+
+## Integrations
+
+Explore [Studio projects and Agent Diff](docs/NEXT-GENERATION.md), install
+the [local MCP server](packages/mcp-server/), or use the shared evaluator
+from the [Python SDK](sdk/python/) or the [VS Code extension](packages/vscode/).
+See the [migration guide](docs/MIGRATE-0.3.md) when upgrading from v0.2.0.

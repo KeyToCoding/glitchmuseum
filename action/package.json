@@ -1,0 +1,8 @@
+{
+  "name": "glitchmuseum-action-runtime",
+  "private": true,
+  "version": "0.3.0",
+  "dependencies": {
+    "glitchmuseum": "0.3.0"
+  }
+}

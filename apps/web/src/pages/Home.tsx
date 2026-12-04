@@ -1,117 +1,121 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  BookOpen,
-  Braces,
-  Box,
-  FlaskConical,
-  Terminal,
-} from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { ArrowDown, ArrowRight, Github } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Artifact } from "../components/Artifact";
 import { ExhibitCard } from "../components/ExhibitCard";
 import { Lab } from "../components/Lab";
-import { bundles, packs } from "../lib/catalog";
+import { bundles, exhibitRoute, repositoryUrl } from "../lib/catalog";
 
-const steps = [
-  ["Explore", "Discover a failure pattern and read the evidence behind it."],
-  [
-    "Reproduce",
-    "Walk the timeline and run the same checks against both fixtures.",
-  ],
-  [
-    "Prevent",
-    "Export the case and run it against evidence from your own project.",
-  ],
-];
-const tools = [
-  {
-    icon: Braces,
-    name: "GlitchSpec",
-    description:
-      "An open JSON contract for traces, assertions, and versioned cases.",
-    link: "/spec",
-  },
-  {
-    icon: Box,
-    name: "Glitch Packs",
-    description:
-      "Download related regression cases together and run them locally.",
-    link: "/packs",
-  },
-  {
-    icon: Terminal,
-    name: "CLI & TypeScript API",
-    description:
-      "Use the same deterministic runner in a terminal, a test suite, or CI.",
-    link: "/toolkit",
-  },
-];
+const Artifact = lazy(() =>
+  import("../components/Artifact").then(({ Artifact }) => ({
+    default: Artifact,
+  })),
+);
+const demo = bundles.find(({ exhibit }) => exhibit.id === "GM-001")!;
+const featuredIds = new Set(["GM-001", "GM-002", "GM-005"]);
+const featured = bundles.filter(({ exhibit }) => featuredIds.has(exhibit.id));
 
 export function Home() {
-  const featured = bundles.filter(({ exhibit }) =>
-    ["GM-001", "GM-002", "GM-005"].includes(exhibit.id),
-  );
-  const demo = bundles.find(({ exhibit }) => exhibit.id === "GM-001")!;
-  const verified = bundles.filter(
-    ({ exhibit }) => exhibit.verificationStatus !== "unverified",
-  ).length;
+  const [artifactOpen, setArtifactOpen] = useState(false);
+
   return (
     <>
       <section className="hero shell">
         <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="pixel" /> Open-source agent reliability
-          </p>
-          <h1>
-            AI makes mistakes.
-            <br />
-            <span>Let’s make every one count.</span>
-          </h1>
+          <h1>Turn AI agent failures into reproducible regression tests.</h1>
           <p className="hero-lede">
-            Explore the failures. Replay the evidence. Turn every glitch into a
-            regression test.
+            Check recorded tool calls, results, and completion claims against a
+            versioned contract. Replay a failure here, then run the same checks
+            in CI.
           </p>
           <div className="actions">
-            <Link className="button primary" to="/museum">
-              Explore the Museum <ArrowRight size={18} />
-            </Link>
-            <Link className="button subtle" to="/lab">
-              Run Your First Test <FlaskConical size={17} />
-            </Link>
+            <button
+              className="button primary"
+              type="button"
+              onClick={() => {
+                document.getElementById("home-demo")?.focus();
+              }}
+            >
+              Try the live test <ArrowDown size={16} aria-hidden="true" />
+            </button>
+            {repositoryUrl && (
+              <a className="button subtle" href={repositoryUrl}>
+                <Github size={17} aria-hidden="true" /> View source
+              </a>
+            )}
           </div>
         </div>
-        <Artifact />
+
+        <section className="hero-demo" aria-labelledby="home-demo">
+          <div className="hero-demo-heading">
+            <div>
+              <p>{demo.exhibit.id} · Synthetic fixture</p>
+              <h2 id="home-demo" tabIndex={-1}>
+                {demo.exhibit.title}
+              </h2>
+            </div>
+            <Link className="text-link" to={exhibitRoute(demo.exhibit)}>
+              View timeline <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          <p className="hero-demo-instruction">
+            An agent claims tests passed. Run both fixtures to see what the
+            evidence supports.
+          </p>
+          <Lab bundle={demo} />
+        </section>
       </section>
-      <div className="stats">
-        <div className="shell stat-grid">
-          <div>
-            <strong>{String(bundles.length).padStart(2, "0")}</strong>
-            <span>Cataloged exhibits</span>
-          </div>
-          <div>
-            <strong>{String(verified).padStart(2, "0")}</strong>
-            <span>Verified fixture pairs</span>
-          </div>
-          <div>
-            <strong>{String(packs.length).padStart(2, "0")}</strong>
-            <span>Glitch Packs</span>
-          </div>
-          <div className="stats-caption">
-            <span className="pixel" /> Explore. Reproduce. Prevent.
-          </div>
-        </div>
-      </div>
-      <section className="shell section">
+
+      <section className="shell section home-workflow">
         <div className="section-head">
           <div>
-            <p className="eyebrow">
-              <BookOpen size={15} /> The collection
-            </p>
-            <h2>Featured exhibits</h2>
+            <h2>Bring your own evidence</h2>
+            <p>Traces stay in your browser. The evaluator runs offline.</p>
           </div>
+        </div>
+        <div className="hero-install">
+          <code>npm install --save-dev --save-exact glitchmuseum@0.3.0</code>
+          <Link to="/toolkit">
+            Quick start <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <ol className="workflow-list">
+          <li>
+            <Link to="/studio">
+              <strong>Import a trace in Studio</strong>
+              <span>
+                Review redactions and edit the checks for the events you expect.
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/lab">
+              <strong>Check the contract in the Lab</strong>
+              <span>
+                Verify a bundle against its fixtures or attach evidence from
+                your own run.
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/toolkit">
+              <strong>Run it in CI</strong>
+              <span>
+                Install the CLI or use the GitHub Action with a pinned contract
+                and observed fixture.
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+        </ol>
+      </section>
+
+      <section className="shell section home-collection">
+        <div className="section-head">
+          <h2>Cases from the Museum</h2>
           <Link className="text-link" to="/museum">
-            View entire collection <ArrowRight size={17} />
+            Browse all exhibits <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
         <div className="cards">
@@ -119,90 +123,39 @@ export function Home() {
             <ExhibitCard key={exhibit.id} exhibit={exhibit} />
           ))}
         </div>
-      </section>
-      <section className="how">
-        <div className="shell section">
-          <div className="section-head">
-            <div>
-              <h2>How it works</h2>
-              <p>Every AI mistake deserves a regression test.</p>
-            </div>
-          </div>
-          <ol className="steps">
-            {steps.map(([title, copy], index) => (
-              <li key={title}>
-                <span className="step-number">0{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ol>
+        <div className="home-catalog-links">
+          <Link className="text-link" to="/packs">
+            Download Glitch Packs <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link className="text-link" to="/spec">
+            Read the JSON specification{" "}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </section>
-      <section className="shell section">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">
-              <FlaskConical size={15} /> Live checks · {demo.exhibit.id}
-            </p>
-            <h2>Failure-to-Fix Lab</h2>
-            <p>
-              {demo.exhibit.title} checks whether a completion claim has a
-              recorded test result.
-            </p>
-          </div>
-          <ArrowDown className="section-arrow" size={30} aria-hidden="true" />
-        </div>
-        <Lab bundle={demo} />
-      </section>
-      <section className="toolkit-band">
-        <div className="shell section">
-          <div className="section-head">
-            <div>
-              <h2>Open-source developer toolkit</h2>
-              <p>Bring the failure evidence into your own workflow.</p>
-            </div>
-          </div>
-          <div className="tool-grid">
-            {tools.map(({ icon: Icon, name, description, link }) => (
-              <Link key={name} to={link} className="tool-entry">
-                <Icon aria-hidden="true" size={24} />
-                <h3>{name}</h3>
-                <p>{description}</p>
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+
       <section className="shell section contribution">
         <div>
           <h2>Contribute an exhibit</h2>
           <p>
-            Describe a recurring failure, pair it with corrected evidence, and
-            write a check someone else can reuse.
+            Pair a failure with corrected evidence and a check others can run.
           </p>
         </div>
         <Link to="/contribute" className="button subtle">
-          Contribution guide <ArrowRight size={18} />
+          Contribution guide <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </section>
+      <details
+        className="shell museum-artwork"
+        onToggle={(event) => setArtifactOpen(event.currentTarget.open)}
+      >
+        <summary>Museum artwork</summary>
+        {artifactOpen && (
+          <Suspense fallback={null}>
+            <Artifact />
+          </Suspense>
+        )}
+      </details>
     </>
-  );
-}
-
-export function Demo() {
-  const bundle = bundles.find(({ exhibit }) => exhibit.id === "GM-001")!;
-  return (
-    <section className="shell inner-page">
-      <p className="eyebrow">
-        <FlaskConical size={17} /> {bundle.exhibit.id}
-      </p>
-      <h1>Failure-to-Fix Lab</h1>
-      <p className="page-intro">
-        Run the same checks against the two fixtures for The Phantom Test.
-      </p>
-      <Lab bundle={bundle} />
-    </section>
   );
 }
