@@ -166,3 +166,7 @@ During a GitHub Actions and Webhooks incident, the push event did not promptly s
 - Validated the v0.3.0 manifest with the official publisher. The public npm archive matches the manifest and passes its SHA-512 integrity check. Reinstalled the npm server in a separate consumer and verified stdio on Node 24 and 26.
 - Added a manually dispatched publisher limited to protected `main`. It validates the requested npm version against the manifest and uses GitHub OIDC for the registry namespace.
 - The [official publisher run](https://github.com/fulminegit/glitchmuseum/actions/runs/47427910065) registered v0.3.0. The [public Registry endpoint](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.fulminegit%2Fglitchmuseum/versions/0.3.0) returned HTTP 200 and confirmed the active npm distribution over stdio.
+
+## PyPI distribution
+
+- Published [GlitchMuseum v0.3.0](https://pypi.org/project/glitchmuseum/0.3.0/) from the release tag using [Trusted Publishing](https://github.com/fulminegit/glitchmuseum/actions/runs/47429500912). PyPI lists the wheel and source distribution with Apache-2.0 metadata. Installed both directly from PyPI in separate Python 3.12 environments. The wheel validated a contract and reproduced both expected verdicts against the npm CLI.

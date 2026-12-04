@@ -1,14 +1,16 @@
 # GlitchMuseum Python SDK
 
 The Python SDK runs the shared evaluator through the GlitchMuseum Node CLI.
-Use Python 3.10 or later and Node 24 or 26. Install the wheel from the
-[GitHub release](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
-and install the CLI in your project.
+Use Python 3.10 or later and Node 24 or 26. Install the SDK from
+[PyPI](https://pypi.org/project/glitchmuseum/0.3.0/) and the CLI from npm.
 
 ```sh
-python -m pip install ./glitchmuseum-0.3.0-py3-none-any.whl
+python -m pip install glitchmuseum==0.3.0
 npm install --save-exact glitchmuseum@0.3.0
 ```
+
+The [GitHub release](https://github.com/fulminegit/glitchmuseum/releases/tag/v0.3.0)
+also includes a wheel for offline installation.
 
 Pass parsed JSON objects to `engine.validate`, `engine.verify` or
 `engine.compare`. The returned dictionaries use the same report fields
